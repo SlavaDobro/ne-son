@@ -1,0 +1,961 @@
+/* Каталог и страницы изделий «Не Сон». Токены — из /_astro/typo.css (цвета, шрифты, отступы). */
+
+:root {
+  --studio: #d8d7d4; /* близко к серому фону студийных фото предметов */
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: var(--umber);
+  color: var(--ivory);
+  border-radius: 999px;
+  transform: translateY(-160%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ---------- шапка на внутренних страницах ---------- */
+.header__link {
+  display: none;
+}
+@media (width >= 600px) {
+  .header__link {
+    display: inline;
+  }
+}
+.page-catalog .header,
+.page-work .header {
+  background: var(--ivory);
+}
+
+/* меню: на внутренних страницах без GSAP — переход на clip-path */
+html .menu[data-astro-cid-xrc56gie] {
+  transition:
+    clip-path 0.45s var(--ease-out),
+    visibility 0s 0.45s;
+}
+html.menu-open .menu[data-astro-cid-xrc56gie] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 0.6s var(--ease-out),
+    visibility 0s;
+}
+
+main {
+  padding-top: var(--header-h);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  color: var(--fg-mute);
+}
+.crumbs a {
+  color: var(--fg-soft);
+}
+
+/* ---------- шапка каталога ---------- */
+.cat-head {
+  display: grid;
+  gap: var(--space-s);
+  padding-top: var(--space-l);
+  padding-bottom: var(--space-m);
+}
+.cat-head__title {
+  margin: 0;
+  color: var(--umber);
+}
+.cat-head__lead {
+  max-width: 30em;
+  color: var(--fg-soft);
+}
+
+/* ---------- фильтр ---------- */
+.filters {
+  position: sticky;
+  z-index: 20;
+  top: var(--header-h);
+  background: var(--ivory);
+  border-bottom: 1px solid var(--line);
+  transition: top 0.6s var(--ease-out);
+}
+html.header-hidden .filters {
+  top: 0;
+}
+.filters__inner {
+  display: flex;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.filters__inner::-webkit-scrollbar {
+  display: none;
+}
+/* указатель залов: строка названий, как в путеводителе музея; выбранный зал подчёркнут */
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  min-height: 2.75rem;
+  padding: 0 0.85em;
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  line-height: 2.75rem;
+  color: var(--fg-soft);
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.45em;
+  transition:
+    color 0.15s ease-out,
+    text-decoration-color 0.15s ease-out;
+}
+.chip:first-child {
+  padding-left: 0;
+}
+.chip__count {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: 0.9em;
+  letter-spacing: 0;
+  color: var(--fg-mute);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    color: var(--umber);
+  }
+}
+.chip[aria-pressed='true'] {
+  color: var(--umber);
+  text-decoration-color: currentColor;
+}
+
+/* ---------- залы ---------- */
+.cat-body {
+  padding-bottom: 0;
+}
+.hall {
+  padding-block: var(--space-xl);
+  scroll-margin-top: calc(var(--header-h) + 3.5rem);
+}
+.hall[hidden] {
+  display: none;
+}
+/* предметы — на слоновой кости, картины — на льняной стене */
+.hall--wall {
+  background: var(--linen);
+}
+.hall__head {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 44rem;
+  margin-bottom: var(--space-l);
+}
+.hall__title {
+  margin: 0;
+  color: var(--umber);
+  text-wrap: balance;
+}
+.hall__sub {
+  margin: 0;
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+  color: var(--fg-soft);
+  text-wrap: balance;
+}
+.hall__count {
+  margin: 0;
+  color: var(--fg-mute);
+}
+.cat-empty {
+  padding-block: var(--space-l);
+  color: var(--fg-soft);
+}
+
+/* ряды одной высоты: ширина каждой работы — по пропорции кадра, последний ряд не растягивается */
+.shelf,
+.wall {
+  --row: clamp(11.5rem, 5rem + 13vw, 17rem);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--gutter);
+  row-gap: var(--space-l);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wall {
+  --row: clamp(11rem, 6rem + 15vw, 20rem);
+}
+.obj,
+.pic {
+  flex: var(--ar) 1 calc(var(--row) * var(--ar));
+  min-width: 0;
+}
+.row-filler {
+  flex: 999 1 0;
+}
+
+/* этикетка под работой */
+.lbl {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: var(--space-s);
+  text-align: center;
+}
+.lbl__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--umber);
+  text-wrap: balance;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.15s ease-out;
+}
+.lbl__meta {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-small);
+  line-height: 1.3;
+  color: var(--fg-mute);
+  font-variant-numeric: lining-nums;
+}
+
+/* предмет на полке */
+.obj__link,
+.pic__link {
+  display: block;
+  color: inherit;
+}
+.obj__stand {
+  position: relative;
+  display: block;
+  height: var(--row);
+}
+/* общая линия полки: продолжается через промежутки, ряд читается как одна полка */
+.obj__stand::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--gutter) / -2);
+  right: calc(var(--gutter) / -2);
+  bottom: 0;
+  height: 1px;
+  background: #2c121026;
+}
+/* мягкая тень касания под предметом */
+.obj.is-cut .obj__stand::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -0.45rem;
+  height: 0.9rem;
+  background: radial-gradient(closest-side, #2c121033, #2c121000);
+  transition: opacity 0.5s var(--ease-out), scale 0.5s var(--ease-out);
+}
+.obj__img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transition: translate 0.5s var(--ease-out);
+}
+/* если фото без вырезки — кадр студии целиком */
+.obj:not(.is-cut) .obj__img {
+  object-fit: cover;
+  background: var(--studio);
+}
+
+/* картина на стене */
+.pic__frame {
+  display: block;
+  aspect-ratio: var(--ar);
+  background: var(--ivory);
+  box-shadow:
+    0 1px 1px #2c121014,
+    0 1.25rem 2rem -1.25rem #2c121059;
+  transition:
+    translate 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out);
+}
+.pic__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .obj__link:hover .obj__img {
+    translate: 0 -0.4rem;
+  }
+  .obj__link:hover .obj__stand::before {
+    opacity: 0.6;
+    scale: 0.9 1;
+  }
+  .pic__link:hover .pic__frame {
+    translate: 0 -0.25rem;
+    box-shadow:
+      0 1px 1px #2c121014,
+      0 1.75rem 2.5rem -1.25rem #2c121066;
+  }
+  .obj__link:hover .lbl__title,
+  .pic__link:hover .lbl__title {
+    text-decoration-color: currentColor;
+  }
+}
+.obj__link:focus-visible,
+.pic__link:focus-visible {
+  outline-offset: 0.5rem;
+}
+
+/* единственный акцент страницы: предметы первого зала встают на полку при загрузке */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hall:first-child .obj {
+    animation: obj-rise 0.7s var(--ease-out) both;
+    animation-delay: calc(min(var(--i), 8) * 70ms + 120ms);
+  }
+}
+@keyframes obj-rise {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+
+/* =================== страница изделия =================== */
+.work-page {
+  padding-top: var(--space-m);
+}
+.wp {
+  display: grid;
+  gap: var(--space-l);
+  margin-top: var(--space-m);
+}
+@media (width >= 1024px) {
+  .wp {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: calc(var(--gutter) * 2);
+    align-items: start;
+  }
+  .wp:has(.wp__gallery.is-wide) {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  }
+}
+
+/* галерея */
+.wp__gallery {
+  min-width: 0;
+}
+.wp__stage {
+  position: relative;
+}
+.wp__track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.wp__track::-webkit-scrollbar {
+  display: none;
+}
+.wp__slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  place-items: center;
+}
+/* фото стоит на фоне страницы своим прямоугольником, без полей другого цвета */
+.wp__zoom {
+  display: block;
+  max-width: 100%;
+  cursor: zoom-in;
+}
+.wp__img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100svh - var(--header-h) - 7rem);
+  object-fit: contain;
+  margin-inline: auto;
+}
+@media (width < 1024px) {
+  /* на телефоне фото на всю ширину экрана */
+  .wp__gallery {
+    margin-inline: calc(var(--pad-x) * -1);
+  }
+  .wp__img {
+    max-height: 72svh;
+  }
+}
+/* подсказка и счётчик — строкой под фото, чтобы не закрывать работу */
+.wp__stage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.wp__track {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.wp__hint,
+.wp__counter {
+  color: var(--fg-mute);
+  margin: 0;
+}
+@media (width < 1024px) {
+  .wp__hint,
+  .wp__counter {
+    padding-inline: var(--pad-x);
+  }
+}
+.wp__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wp__hint-icon {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  position: relative;
+}
+.wp__hint-icon::after {
+  content: '';
+  position: absolute;
+  width: 0.4rem;
+  height: 1px;
+  background: currentColor;
+  right: -0.35rem;
+  bottom: -0.1rem;
+  rotate: 45deg;
+}
+.wp__counter {
+  font-variant-numeric: tabular-nums;
+}
+.wp__thumbs {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  padding-inline: var(--pad-x);
+}
+@media (width >= 1024px) {
+  .wp__thumbs {
+    padding-inline: 0;
+  }
+}
+.wp__thumb {
+  width: clamp(3.5rem, 2.8rem + 2.5vw, 5rem);
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #2c12100a;
+  opacity: 0.55;
+  transition: opacity 0.15s ease-out;
+}
+.wp__thumb.is-object {
+  background: var(--studio);
+}
+.wp__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wp__thumb[aria-current='true'] {
+  opacity: 1;
+  outline: 1px solid var(--umber);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wp__thumb:hover {
+    opacity: 1;
+  }
+}
+
+/* информация */
+.wp__sticky {
+  display: grid;
+  gap: var(--space-s);
+}
+@media (width >= 1024px) {
+  .wp__sticky {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-m));
+  }
+}
+.wp__dir {
+  color: var(--fg-mute);
+}
+.wp__title {
+  margin: 0;
+  text-wrap: balance;
+}
+.wp__size {
+  margin: 0;
+  color: var(--fg-soft);
+  font-variant-numeric: lining-nums;
+}
+.wp__buy {
+  display: grid;
+  gap: var(--space-xs);
+  padding-block: var(--space-s);
+  border-block: 1px solid var(--line);
+}
+.wp__price {
+  font-family: var(--font-text);
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+}
+.wp__price-note {
+  max-width: 28em;
+}
+.wp__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: var(--space-xs);
+}
+@media (width < 480px) {
+  .wp__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+.wp__specs {
+  display: grid;
+  margin: 0;
+}
+.wp__spec {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: var(--space-s);
+  align-items: baseline;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+.wp__spec dt {
+  color: var(--fg-mute);
+}
+.wp__spec dd {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.35;
+}
+@media (width < 400px) {
+  .wp__spec {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
+
+.wp__about,
+.wp__visit {
+  display: grid;
+  gap: var(--space-s);
+  margin-top: var(--space-xl);
+  max-width: 46rem;
+}
+@media (width >= 1024px) {
+  .wp__about,
+  .wp__visit {
+    grid-template-columns: 12rem 1fr;
+    max-width: none;
+    width: calc(700% / 12);
+    column-gap: var(--gutter);
+  }
+}
+.wp__about-text {
+  display: grid;
+  gap: var(--space-s);
+  max-width: var(--measure);
+}
+.wp__visit {
+  margin-top: var(--space-l);
+  scroll-margin-top: calc(var(--header-h) + var(--space-m));
+}
+.wp__visit .t-body-l {
+  max-width: 30em;
+}
+.wp__visit-links {
+  grid-column: -2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.wp__pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gutter);
+  margin-top: var(--space-xl);
+  padding-block: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+.wp__pager-link {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+}
+.wp__pager-link .t-label {
+  color: var(--fg-mute);
+}
+.wp__pager-link--next {
+  text-align: right;
+}
+.wp__pager-title {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-body-l);
+  line-height: 1.25;
+}
+
+/* похожие */
+.similar {
+  background: var(--linen);
+  padding-block: var(--space-xl);
+}
+.similar__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-s);
+  margin-bottom: var(--space-m);
+}
+.similar__head .t-h2 {
+  margin: 0;
+}
+.similar__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(62vw, 18rem);
+  gap: var(--gutter);
+  margin: 0 calc(var(--pad-x) * -1);
+  padding: 0 var(--pad-x);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--pad-x);
+  scrollbar-width: none;
+}
+.similar__list::-webkit-scrollbar {
+  display: none;
+}
+@media (width >= 900px) {
+  .similar__list {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+.similar__item {
+  scroll-snap-align: start;
+}
+.similar__link {
+  display: grid;
+  gap: 0.5rem;
+}
+.similar__frame {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--ivory);
+}
+.similar__frame.is-object {
+  background: var(--studio);
+}
+.similar__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .similar__link:hover .similar__img {
+    transform: scale(1.03);
+  }
+}
+
+/* лайтбокс с увеличением */
+.lb {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--walnut);
+  color: var(--ivory);
+  overflow: hidden;
+}
+.lb::backdrop {
+  background: var(--walnut);
+}
+.lb[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: fade-in 0.3s var(--ease-out);
+}
+.lb__viewport {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  cursor: zoom-in;
+  display: grid;
+  place-items: center;
+}
+.lb__viewport.is-zoomed {
+  cursor: grab;
+}
+.lb__viewport.is-dragging {
+  cursor: grabbing;
+}
+.lb__img {
+  width: auto;
+  height: auto;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 6.5rem);
+  object-fit: contain;
+  transform-origin: 0 0;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 0.4s var(--ease-out);
+}
+.lb__viewport.is-dragging .lb__img {
+  transition: none;
+}
+.lb__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem var(--space-s);
+  padding: 0.75rem var(--pad-x) max(0.75rem, env(safe-area-inset-bottom));
+  border-top: 1px solid #f9f7ef24;
+}
+.lb__caption {
+  color: #f9f7efcc;
+}
+.lb__tip {
+  color: #f9f7ef8f;
+}
+.lb__nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.lb__btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f9f7ef3d;
+  border-radius: 50%;
+}
+.lb__btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.lb__close {
+  background: #281e19b3;
+}
+@media (width < 600px) {
+  .lb__tip {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb[open] {
+    animation-duration: 0.01ms;
+  }
+  .obj__img,
+  .pic__frame,
+  .similar__img,
+  .lb__img {
+    transition: none;
+  }
+}
+
+/* меню: номер пункта не сжимается при переносе длинного пункта */
+.menu__num[data-astro-cid-xrc56gie] { flex-shrink: 0; }
+
+/* кольцо фокуса сайта рисуется цветом текста: у тёмных кнопок на светлом фоне оно выходило светлым и невидимым */
+.btn--solid:focus-visible,
+.chip[aria-pressed='true']:focus-visible {
+  outline-color: var(--umber);
+}
+
+/* меню на 320px: длинный пункт не вылезает за край экрана */
+.menu__text[data-astro-cid-xrc56gie] { font-size: clamp(min(2.25rem, 10vw), 1.25rem + 4.444vw, 5.25rem); }
+
+/* приглушённый текст: у сайта 55% непрозрачности (3,9:1 на ivory), для мелких подписей нужно 4,5:1 и на linen/студийном сером */
+:root { --fg-mute: #2c1210a8; }
+
+/* =================== брендбук на странице работы =================== */
+/* предмет без студийного фона стоит на льняном постаменте с тенью касания */
+.wp__slide.is-cut {
+  position: relative;
+  background: var(--linen);
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.25rem);
+}
+.wp__slide.is-cut::after {
+  content: '';
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: calc(clamp(1.25rem, 3vw, 2.25rem) - 0.6rem);
+  height: 1.2rem;
+  background: radial-gradient(closest-side, #2c121033, #2c121000);
+  pointer-events: none;
+}
+.wp__slide.is-cut .wp__zoom {
+  position: relative;
+  z-index: 1;
+}
+.wp__slide.is-cut .wp__img {
+  max-height: calc(100svh - var(--header-h) - 12rem);
+}
+@media (width < 1024px) {
+  .wp__slide.is-cut .wp__img {
+    max-height: 62svh;
+  }
+}
+.wp__thumb.is-cut {
+  background: var(--linen);
+}
+.wp__thumb.is-cut img {
+  object-fit: contain;
+  padding: 12% 10% 8%;
+}
+
+/* паспорт работы: карточка с эмблемой в углу, как в брендбуке */
+.wp__sticky {
+  position: relative;
+}
+.wp__mark {
+  position: absolute;
+  top: 0.25rem;
+  right: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--gold);
+}
+.wp__title {
+  padding-right: 2.5rem;
+}
+.wp__dir {
+  margin: 0;
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-lead);
+  line-height: 1.2;
+  color: var(--fg-soft);
+}
+
+/* похожие работы: те же этикетки и полка, что в каталоге */
+.similar__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--umber);
+}
+.similar__meta {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--fs-small);
+  color: var(--fg-mute);
+}
+.similar__frame.is-cut {
+  position: relative;
+  background: none;
+  overflow: visible;
+}
+.similar__frame.is-cut .similar__img {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.similar__frame.is-cut::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #2c121026;
+}
+
+/* первый экран: полка первого зала начинается выше сгиба, чтобы её появление было видно */
+.page-catalog .cat-head {
+  padding-top: var(--space-m);
+}
+.hall:first-child {
+  padding-top: var(--space-l);
+}
+.hall__head {
+  max-width: none;
+  margin-bottom: var(--space-m);
+}
+.hall__sub {
+  max-width: 48rem;
+}
+
+/* шкатулки ниже и шире фигур: полка ниже, чтобы предметы были соразмерны */
+.hall[data-group='boxes'] .shelf {
+  --row: clamp(7.5rem, 3.5rem + 8vw, 11.5rem);
+}
+
+/* в «Ещё из направления» вырезанный предмет стоит на полке общей высоты, без пустоты над шкатулкой */
+.similar__frame.is-cut {
+  aspect-ratio: auto;
+  height: clamp(10rem, 6rem + 9vw, 15rem);
+}
+.similar__list:has(.similar__frame.is-cut) {
+  align-items: end;
+}

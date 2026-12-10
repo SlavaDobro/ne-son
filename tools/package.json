@@ -1,0 +1,13 @@
+{
+  "name": "ne-son-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "images": "node images.mjs",
+    "build": "node build.mjs",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
+  }
+}

@@ -1,0 +1,52 @@
+/* Правки анимаций главной «Не Сон». Подключается после основных стилей. */
+
+/* 10. Меню и заставка блокируют прокрутку: полоса прокрутки исчезала,
+   и вся страница вместе с кнопкой «Меню» сдвигалась вбок на её ширину. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* 3б. Слова эпиграфа: прозрачность ведёт прокрутка. CSS-переход поверх неё
+   давал запаздывание и «мыльное» проявление, на телефоне — лишнюю работу на каждом кадре. */
+.js-anim .epigraph__word[data-astro-cid-noydxcqe] {
+  transition: none;
+}
+
+/* 11. Сдвиг заголовка направления и увеличение фото работы — только там, где есть мышь.
+   На телефоне после касания заголовок оставался сдвинутым, фото — увеличенным. */
+@media (hover: none), (pointer: coarse) {
+  .dir__toggle[data-astro-cid-lrkjkzyk]:hover .dir__title[data-astro-cid-lrkjkzyk],
+  .work[data-astro-cid-lrkjkzyk]:hover .work__img[data-astro-cid-lrkjkzyk] {
+    transform: none;
+  }
+}
+
+/* Ссылки на страницы работ из лент направлений */
+.work__link {
+  display: grid;
+  gap: var(--space-xs);
+  color: inherit;
+}
+.works.is-dragging .work__link {
+  pointer-events: none;
+}
+.dirs__cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+@media (width <= 479px) {
+  .dirs__cta-actions,
+  .dirs__cta-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* 12. Меню: номер пункта не сжимается, когда длинный пункт («Клубные мероприятия») переносится на 2 строки */
+.menu__num[data-astro-cid-xrc56gie] { flex-shrink: 0; }
+
+/* 13. Кольцо фокуса у тёмных кнопок: сайт рисует его цветом текста, и на светлом фоне оно было невидимым */
+.btn--solid:focus-visible { outline-color: var(--umber); }
+
+/* 14. Меню на 320px: «Пространство» вылезало за край экрана на 4px; нижняя граница шрифта теперь не больше 10vw */
+.menu__text[data-astro-cid-xrc56gie] { font-size: clamp(min(2.25rem, 10vw), 1.25rem + 4.444vw, 5.25rem); }

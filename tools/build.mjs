@@ -1,0 +1,152 @@
+// Собирает каталог и страницы изделий в ../site из настоящих данных сайта.
+// Источники: .cache/home.html (главная ne-son.ru как есть), .cache/images.json (npm run images).
+// Запуск из папки tools: npm run build
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { localSources } from './sources.mjs';
+import { slugify } from './translit.mjs';
+import { pages } from './templates.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const site = path.resolve(here, '../site');
+const home = await fs.readFile(path.join(here, '.cache/home.html'), 'utf8');
+const local = JSON.parse(await fs.readFile(path.join(here, '.cache/images.json'), 'utf8'));
+
+const decode = (s) =>
+  s
+    .replace(/&nbsp;| /g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&laquo;/g, '«')
+    .replace(/&raquo;/g, '»')
+    .replace(/&amp;/g, '&')
+    .trim();
+const strip = (s) => decode(s.replace(/<[^>]+>/g, ''));
+const unquote = (s) => s.replace(/^«|»$/g, '');
+
+// ---------- 1. Направления и работы с главной ----------
+const DIR_NAMES = { stone: 'Камнерезное искусство', mosaic: 'Флорентийская мозаика', lacquer: 'Лаковая миниатюра', jewelry: 'Ювелирное литьё', boxes: 'Шкатулки' };
+const DIR_SHORT = { stone: 'Камень', mosaic: 'Мозаика', lacquer: 'Лак', boxes: 'Шкатулки' };
+
+const dirs = {};
+const chunks = home.split(/(?=<li class="dir[ "])/).slice(1);
+for (const chunk of chunks) {
+  const id = chunk.match(/id="dir-btn-(\w+)"/)?.[1];
+  if (!id) continue;
+  const textBlock = chunk.match(/<div class="dir__text"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const paragraphs = [...textBlock.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => strip(m[1]));
+  const works = [];
+  for (const m of chunk.matchAll(/<li class="work"([^>]*)>([\s\S]*?)<\/li>/g)) {
+    const body = m[2];
+    const srcset = body.match(/srcset="([^"]+)"/)[1];
+    const sources = srcset.split(',').map((s) => {
+      const [url, w] = s.trim().split(/\s+/);
+      return [url, parseInt(w)];
+    });
+    const w = +body.match(/ width="(\d+)"/)[1];
+    const h = +body.match(/ height="(\d+)"/)[1];
+    const files = Object.fromEntries(sources.map(([u, sw]) => [sw, u]));
+    works.push({
+      title: unquote(strip(body.match(/class="work__title"[^>]*>([\s\S]*?)<\/span>/)[1])),
+      size: body.match(/class="work__meta[^"]*"[^>]*>([\s\S]*?)<\/span>/)?.[1] ? strip(body.match(/class="work__meta[^"]*"[^>]*>([\s\S]*?)<\/span>/)[1]) : '',
+      images: [{ w, h, files }],
+      fromSite: true,
+    });
+  }
+  dirs[id] = { id, name: DIR_NAMES[id] ?? id, short: DIR_SHORT[id] ?? id, paragraphs, works };
+}
+
+dirs.boxes = {
+  id: 'boxes',
+  name: DIR_NAMES.boxes,
+  short: DIR_SHORT.boxes,
+  // Текста о шкатулках на сайте нет. Черновик: заменить текстом галереи
+  paragraphs: ['Шкатулки из коллекции галереи. О материалах и технике каждой работы расскажем по запросу.'],
+  works: [],
+  noteDraft: true,
+};
+
+// ---------- 2. Фото клиента: высокое разрешение, ракурсы, новые работы ----------
+for (const src of localSources) {
+  const key = src.slug ?? slugify(src.title);
+  const imgs = local[key];
+  if (!imgs) {
+    console.warn('нет фото для', key, '— запустите npm run images');
+    continue;
+  }
+  const dir = dirs[src.dir];
+  const existing = dir.works.find((w) => w.title === src.title);
+  if (existing) {
+    existing.images = imgs;
+    existing.hiRes = true;
+  } else {
+    dir.works.push({ title: src.title, size: '', images: imgs, fromSite: false, hiRes: true });
+  }
+}
+
+// ---------- 3. Плоский список изделий ----------
+const ORDER = ['stone', 'mosaic', 'lacquer', 'boxes'];
+const items = [];
+for (const id of ORDER) {
+  for (const w of dirs[id].works) {
+    const slug = slugify(w.title);
+    const sizeCm = w.size.match(/(\d+)\s*×\s*(\d+)/);
+    items.push({
+      ...w,
+      slug,
+      dir: id,
+      dirName: dirs[id].name,
+      dirShort: dirs[id].short,
+      sizeCm: sizeCm ? { w: +sizeCm[1], h: +sizeCm[2] } : null,
+      url: `/works/${slug}/`,
+    });
+  }
+}
+// Одинаковые названия в разных направлениях («Сокол»): адрес уточняется направлением
+const SLUG_TAIL = { stone: 'kamen', mosaic: 'mozaika', lacquer: 'lak', boxes: 'shkatulka' };
+const seen = new Set();
+for (const it of items) {
+  if (seen.has(it.slug)) {
+    it.slug = `${it.slug}-${SLUG_TAIL[it.dir]}`;
+    it.url = `/works/${it.slug}/`;
+  }
+  if (seen.has(it.slug)) throw new Error('повтор адреса ' + it.slug);
+  seen.add(it.slug);
+}
+
+// Предметы без студийного фона (tools/cutout.py → cutouts.mjs): те же ракурсы, но прозрачный фон
+let cut = {};
+try {
+  cut = JSON.parse(await fs.readFile(path.join(here, '.cache/cutouts.json'), 'utf8'));
+} catch {
+  console.warn('нет .cache/cutouts.json — предметы будут на студийном фоне');
+}
+for (const it of items) if (cut[it.slug]?.length === it.images.length) it.cut = cut[it.slug];
+
+// ---------- 4. Шапка и подвал сайта для новых страниц ----------
+const toHome = (html) =>
+  html
+    .replace(/href="#top"/g, 'href="/"')
+    .replace(/href="#(\w+)"/g, 'href="/#$1"')
+    .replace('«Не Сон» — в начало страницы', '«Не Сон» — на главную');
+const header = toHome(home.slice(home.indexOf('<header'), home.indexOf('<main')));
+const footer = toHome(home.slice(home.indexOf('<footer'), home.indexOf('</footer>') + 9));
+const popovers = home.slice(home.indexOf('</footer>') + 9, home.indexOf('<script type="module"'));
+
+// Эмблема из брендбука (четырёхлепестковый знак) — та же, что в меню сайта
+const emblem = home.match(/<svg[^>]*class="menu__emblem"[^>]*>([\s\S]*?)<\/svg>/)?.[1];
+if (!emblem) throw new Error('не нашёл эмблему в меню');
+
+const ctx = { items, dirs, ORDER, header, footer, popovers, emblem };
+
+// ---------- 5. Запись страниц ----------
+const out = pages(ctx);
+for (const [file, html] of Object.entries(out)) {
+  const p = path.join(site, file);
+  await fs.mkdir(path.dirname(p), { recursive: true });
+  await fs.writeFile(p, html);
+}
+await fs.writeFile(path.join(here, '.cache/items.json'), JSON.stringify(items, null, 1));
+console.log('страниц:', Object.keys(out).length, '· работ:', items.length);
+for (const id of ORDER) console.log(' ', dirs[id].name, dirs[id].works.length);
