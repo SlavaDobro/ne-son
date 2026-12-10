@@ -103,6 +103,18 @@ html = html.replace(/<li class="dir[ "][\s\S]*?(?=<li class="dir[ "]|<\/ol>)/g, 
   });
 });
 if (linked < 30) throw new Error('ссылок на работы меньше ожидаемого: ' + linked);
+// 15. Стрелки у лент работ; подсказка «Листайте» остаётся скрытой от экранных дикторов, а кнопки — нет
+const arrow = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="${d}"/></svg>`;
+const nav = `<span class="works-nav"><button class="works-nav__btn" type="button" data-works-prev aria-label="Предыдущие работы">${arrow('M15 5l-7 7 7 7')}</button><button class="works-nav__btn" type="button" data-works-next aria-label="Следующие работы">${arrow('M9 5l7 7-7 7')}</button></span>`;
+let hints = 0;
+html = html.replace(/<div class="works-hint" data-works-hint aria-hidden="true" (data-astro-cid-\w+)><span class="works-hint__track" \1>([\s\S]*?)<\/span><\/span><span class="works-hint__cue t-label" \1>([\s\S]*?)<\/span><\/div>/g, (m, cid, track, cue) => {
+  hints++;
+  return `<div class="works-hint" data-works-hint ${cid}><span class="works-hint__track" aria-hidden="true" ${cid}>${track}</span></span><span class="works-hint__cue t-label" aria-hidden="true" ${cid}>${cue}</span>${nav}</div>`;
+});
+if (hints !== 3) throw new Error('лент со стрелками: ' + hints);
+html = html.replace(/(<script type="module" src="_astro\/index\.astro[^"]*"><\/script>)/, '$1<script type="module" src="_astro/works-nav.js"></script>');
+if (!html.includes('works-nav.js')) throw new Error('не подключил works-nav.js');
+
 
 let js = await fs.readFile(path.join(orig, JS), 'utf8');
 js = patch(js, jsFixes, JS);
@@ -110,5 +122,6 @@ js = patch(js, jsFixes, JS);
 await fs.writeFile(path.join(site, 'index.html'), html);
 await fs.writeFile(path.join(site, JS), js);
 await fs.copyFile(path.join(here, 'motion-fixes.css'), path.join(site, '_astro/motion-fixes.css'));
+await fs.copyFile(path.join(here, 'works-nav.js'), path.join(site, '_astro/works-nav.js'));
 console.log('главная: правок JS', jsFixes.length, '· ссылок на работы', linked);
 for (const [why] of jsFixes) console.log(' ', why);

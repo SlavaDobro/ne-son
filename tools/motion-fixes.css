@@ -50,3 +50,33 @@ html {
 
 /* 14. Меню на 320px: «Пространство» вылезало за край экрана на 4px; нижняя граница шрифта теперь не больше 10vw */
 .menu__text[data-astro-cid-xrc56gie] { font-size: clamp(min(2.25rem, 10vw), 1.25rem + 4.444vw, 5.25rem); }
+
+/* 15. Ленты работ: стрелки для мыши рядом с «Листайте». На сенсорных экранах лента листается пальцем, стрелки не нужны */
+.works-hint__cue[data-astro-cid-lrkjkzyk] { margin-inline-end: auto; }
+.works-nav {
+  display: none;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .works-nav { display: flex; }
+}
+.works-nav__btn {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+  background: none;
+  cursor: pointer;
+  transition: border-color 0.3s var(--ease-out), opacity 0.3s var(--ease-out);
+}
+.works-nav__btn svg { width: 1.1rem; height: 1.1rem; }
+.works-nav__btn:hover:not(:disabled) { border-color: var(--fg); }
+.works-nav__btn:not(:disabled):active { scale: 0.96; }
+.works-nav__btn:focus-visible { outline: 1px solid var(--umber); outline-offset: 3px; }
+.works-nav__btn:disabled { opacity: 0.3; cursor: default; }
+/* при перетаскивании ленты не выделяем текст подписей */
+.works.is-dragging { user-select: none; }
