@@ -4,6 +4,7 @@
 // Запуск из папки tools: node patch-home.mjs
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { addCollection } from './collection-link.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -112,6 +113,7 @@ html = html.replace(/<div class="works-hint" data-works-hint aria-hidden="true" 
   return `<div class="works-hint" data-works-hint ${cid}><span class="works-hint__track" aria-hidden="true" ${cid}>${track}</span></span><span class="works-hint__cue t-label" aria-hidden="true" ${cid}>${cue}</span>${nav}</div>`;
 });
 if (hints !== 3) throw new Error('лент со стрелками: ' + hints);
+html = addCollection(html);
 html = html.replace(/(<script type="module" src="_astro\/index\.astro[^"]*"><\/script>)/, '$1<script type="module" src="_astro/works-nav.js"></script>');
 if (!html.includes('works-nav.js')) throw new Error('не подключил works-nav.js');
 

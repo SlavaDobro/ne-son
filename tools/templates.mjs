@@ -1,3 +1,4 @@
+import { addCollection } from './collection-link.mjs';
 // Шаблоны новых страниц: каталог (три варианта показа) и страница изделия.
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -41,10 +42,7 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
   const mark = (cls) => `<svg class="${cls}" viewBox="0 0 146 146" fill="currentColor" aria-hidden="true" focusable="false">${emblem}</svg>`;
   const head = ({ title, description, canonical }) => `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="#f9f7ef"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="canonical" href="https://ne-son.ru${canonical}"><meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="Галерея «Не Сон»"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><link rel="preload" href="/_astro/bona-nova-sc-cyrillic-400-normal.DketRq6C.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/_astro/cormorant-garamond-cyrillic-500-normal.CyAY5ZLS.woff2" as="font" type="font/woff2" crossorigin><script>document.documentElement.classList.add('js')</script><link rel="stylesheet" href="/_astro/typo.CgSZnB7c.css"><link rel="stylesheet" href="/_astro/index.BsvzqLH5.css"><link rel="stylesheet" href="/catalog/catalog.css"></head>`;
 
-  const pageHeader = header.replace(
-    /(<nav class="header__actions"[^>]*>)/,
-    `$1<a class="header__link t-label link" href="/catalog/">Коллекция</a>`,
-  );
+  const pageHeader = addCollection(header);
 
   const layout = ({ title, description, canonical, body, bodyClass = '', after = '' }) =>
     `${head({ title, description, canonical })}<body class="${bodyClass}"><a class="skip-link t-label" href="#main">К содержанию</a>${pageHeader}<main id="main">${body}</main>${footer}${popovers}${after}<script src="/catalog/catalog.js" defer></script></body></html>`;

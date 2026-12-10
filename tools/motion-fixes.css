@@ -80,3 +80,14 @@ html {
 .works-nav__btn:disabled { opacity: 0.3; cursor: default; }
 /* при перетаскивании ленты не выделяем текст подписей */
 .works.is-dragging { user-select: none; }
+
+/* 16. «Коллекция» в шапке (как на внутренних страницах) и шестым пунктом меню.
+   На экранах уже 360px в шапке остаются только логотип и «Меню» — коллекция есть в меню. */
+.header__link { display: none; }
+@media (width >= 360px) {
+  .header__link { display: inline; }
+}
+@media (width >= 900px) {
+  .menu__item--page[data-astro-cid-xrc56gie] { padding-left: 22%; }
+}
+.menu__arrow { width: 0.95em; height: 0.95em; }

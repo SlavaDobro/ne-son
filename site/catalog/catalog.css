@@ -37,10 +37,20 @@
 .header__link {
   display: none;
 }
-@media (width >= 600px) {
+@media (width >= 360px) {
   .header__link {
     display: inline;
   }
+}
+/* «Коллекция» в большом меню: отдельная страница, вместо номера стрелка */
+@media (width >= 900px) {
+  .menu__item--page[data-astro-cid-xrc56gie] {
+    padding-left: 22%;
+  }
+}
+.menu__arrow {
+  width: 0.95em;
+  height: 0.95em;
 }
 .page-catalog .header,
 .page-work .header {
