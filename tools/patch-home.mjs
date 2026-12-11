@@ -100,7 +100,12 @@ html = html.replace(/<li class="dir[ "][\s\S]*?(?=<li class="dir[ "]|<\/ol>)/g, 
     const it = bySiteTitle.get(`${dirOf[dir]}|${title}`);
     if (!it) return m;
     linked++;
-    return `${open}<a class="work__link" href="${it.url}">${body}</a>${close}`;
+    // 17. «Подробнее» под подписью: видно, что в работу можно перейти.
+    // Широкие панно на ПК занимают до половины экрана — для них нужны картинки крупнее, чем у узких фигур
+    const ar = parseFloat(open.match(/--ar:\s*([\d.]+)/)?.[1] ?? '1');
+    let b = body.replace(/(<p class="work__caption"[^>]*>[\s\S]*?)(<\/p>)/, `$1<span class="work__more t-label" aria-hidden="true">Подробнее<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" focusable="false"><path d="M2 8h11M9 4l4 4-4 4"/></svg></span>$2`);
+    if (ar > 1.2) b = b.replace(/sizes="[^"]*"/, 'sizes="(min-width: 900px) 46vw, 80vw"');
+    return `${open}<a class="work__link" href="${it.url}">${b}</a>${close}`;
   });
 });
 if (linked < 30) throw new Error('ссылок на работы меньше ожидаемого: ' + linked);

@@ -86,3 +86,74 @@ html {
   .menu__item--page[data-astro-cid-xrc56gie] { padding-left: 22%; }
 }
 .menu__arrow { width: 0.95em; height: 0.95em; }
+
+/* 17. Ленты работ: широкое панно целиком помещается в ленту и оставляет место следующей работе
+   (раньше лаковое панно 2:1 было шире ленты, и казалось, что работа одна). */
+.works[data-astro-cid-lrkjkzyk] { container-type: inline-size; }
+.work__frame[data-astro-cid-lrkjkzyk] {
+  width: min(84vw, calc(var(--h) * var(--ar)), 78cqi);
+}
+
+/* «Подробнее» под подписью работы — в стиле ссылок сайта: линия уходит при наведении */
+.work__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  justify-self: start;
+  margin-top: 0.45rem;
+  padding-bottom: 0.15em;
+  color: var(--fg);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+}
+.work__more svg { width: 0.95em; height: 0.95em; transition: translate 0.4s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .work__link:hover .work__more { background-position: 100% 100%; background-size: 0 1px; }
+  .work__link:hover .work__more svg { translate: 0.2em 0; }
+}
+
+/* Миниатюры под лентой вместо полоски прогресса: сразу видно, сколько работ в направлении и где ты сейчас */
+.works-hint.has-thumbs .works-hint__track,
+.works-hint.has-thumbs .works-hint__cue { display: none; }
+.works-thumbs {
+  display: flex;
+  gap: 0.375rem;
+  flex: 1;
+  min-width: 0;
+  margin-inline-end: auto;
+  padding: 3px 3px 9px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.works-thumbs::-webkit-scrollbar { display: none; }
+.works-thumb {
+  position: relative;
+  flex: none;
+  height: 2.75rem;
+  aspect-ratio: var(--ar);
+  padding: 0;
+  border: 0;
+  background: #2c12100f;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 0.3s var(--ease-out);
+}
+.works-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.works-thumb::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 1px;
+  background: var(--umber);
+  scale: 0 1;
+  transition: scale 0.3s var(--ease-out);
+}
+.works-thumb[aria-current="true"] { opacity: 1; }
+.works-thumb[aria-current="true"]::after { scale: 1 1; }
+.works-thumb:focus-visible { outline: 1px solid var(--umber); outline-offset: 2px; opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .works-thumb:hover { opacity: 0.85; }
+}
+@media (width < 600px) {
+  .works-thumb { height: 2.25rem; }
+}
