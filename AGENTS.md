@@ -1,0 +1,40 @@
+# AGENTS.md: ne-son.ru
+
+Статическая копия сайта ne-son.ru (Astro, исходников нет) с доработками поверх собранных файлов. Ответы пользователю по-русски.
+
+## Запуск (из корня проекта)
+
+```bash
+npm install --prefix tools         # один раз: sharp
+node tools/serve.mjs site 4321     # рабочая копия → http://localhost:4321/
+node tools/serve.mjs original 4322 # живой сайт как есть, для сравнения
+```
+
+В Claude Code: `preview_start` с именем `ne-son-site` (настроено в `.claude/launch.json`).
+
+## Сборка (из папки `tools/`)
+
+Готовые файлы лежат в `site/` и закоммичены. Пересобирай после правок:
+
+- `node patch-home.mjs` пересобирает главную из `original/` + `motion-fixes.css`, `works-nav.js`, `collection-link.mjs`. Нужен `.cache/items.json`.
+- `node build.mjs` пересобирает каталог и 59 страниц работ (`templates.mjs`). Нужны `.cache/home.html`, `.cache/images.json`, `.cache/cutouts.json`.
+- `node pages.mjs` собирает копию для GitHub Pages с префиксом `/ne-son/` в `.cache/pages`. Локально нужен только для проверки: на GitHub это делает Actions.
+
+Фото меняются редко, это отдельный конвейер. Ему нужна папка клиента `Каталог casaricca/`, её нет в git:
+`npm run images` → `python cutout.py` (rembg BiRefNet, ~10 с на фото) → `python cutclean.py` → `rm -rf ../site/catalog/cut && node cutouts.mjs` → `node build.mjs`.
+Python запускать без `-I`: пакеты стоят в user site-packages.
+
+`tools/.cache/` в git нет. Если пропал `home.html`, восстанови его одним запросом: `curl -s https://ne-son.ru/ -o tools/.cache/home.html`.
+
+## Проверка
+
+Автотестов нет. Каждую правку интерфейса проверяй в браузере на ~1440 и 390 (и 320 на переполнение) реальной прокруткой. Смотри консоль и горизонтальную прокрутку (`scrollWidth`).
+Скрипты сборки сами падают, если не нашли место правки. Сообщение об ошибке говорит, что сломалось.
+
+## Нельзя без прямой просьбы пользователя
+
+- **`git push`**: любой пуш в `main` сразу обновляет превью для заказчика https://slavadobro.github.io/ne-son/. Разрешение действует на один пуш; коммитить локально можно.
+- Трогать живой сайт ne-son.ru: ничего туда не публиковать. Читать можно, по одному запросу с паузами.
+- Коммитить материалы клиента: `Каталог casaricca/`, брендбук PDF, отчёты `.docx` (в `.gitignore`).
+- Упоминать Claude в коммитах и PR, ставить `Co-Authored-By`, менять `git config` (коммиты только от имени пользователя).
+- Править `original/`: это эталонная копия живого сайта, все правки идут в `tools/` и пересобираются в `site/`.
