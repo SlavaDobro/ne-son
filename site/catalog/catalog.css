@@ -961,3 +961,24 @@ html.header-hidden .filters {
 .similar__list:has(.similar__frame.is-cut) {
   align-items: end;
 }
+
+/* «Ещё из направления»: мозаика и лак целиком, как на стене каталога.
+   Раньше кадр 4:5 с обрезкой резал широкие панно («1812 год», «Уральские сказы»). */
+.similar__frame:not(.is-cut) {
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: auto;
+  height: clamp(11rem, 5rem + 12vw, 17rem);
+  overflow: visible;
+  background: none;
+}
+.similar__frame:not(.is-cut) .similar__img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow:
+    0 1px 1px #2c121014,
+    0 1.25rem 2rem -1.25rem #2c121059;
+}
