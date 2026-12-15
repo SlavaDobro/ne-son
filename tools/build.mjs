@@ -115,9 +115,11 @@ for (const it of items) {
   seen.add(it.slug);
 }
 
-// Предметы без студийного фона (tools/cutout.py → cutouts.mjs): те же ракурсы, но прозрачный фон
+// Предметы без студийного фона (tools/cutout.py → cutouts.mjs): те же ракурсы, но прозрачный фон.
+// Выключено 2026-12-15: у вырезки нейросетью остаётся светлый ореол по контуру (галерея заметила
+// на «Демоне»), поэтому камень и шкатулки снова на исходных студийных фото. Включить: CUTOUTS=1 node build.mjs
 let cut = {};
-try {
+if (process.env.CUTOUTS === '1') try {
   cut = JSON.parse(await fs.readFile(path.join(here, '.cache/cutouts.json'), 'utf8'));
 } catch {
   console.warn('нет .cache/cutouts.json — предметы будут на студийном фоне');

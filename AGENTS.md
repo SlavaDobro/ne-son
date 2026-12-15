@@ -21,7 +21,7 @@ node tools/serve.mjs original 4322 # живой сайт как есть, для
 - `node pages.mjs` собирает копию для GitHub Pages с префиксом `/ne-son/` в `.cache/pages`. Локально нужен только для проверки: на GitHub это делает Actions.
 
 Фото меняются редко, это отдельный конвейер. Ему нужна папка клиента `Каталог casaricca/`, её нет в git:
-`npm run images` → `python cutout.py` (rembg BiRefNet, ~10 с на фото) → `python cutclean.py` → `rm -rf ../site/catalog/cut && node cutouts.mjs` → `node build.mjs`.
+`npm run images` → `node build.mjs`. Вырезка фона (`python cutout.py` → `python cutclean.py` → `node cutouts.mjs` → `CUTOUTS=1 node build.mjs`) выключена с 15.12: оставляла ореол по контуру. Без `CUTOUTS=1` камень и шкатулки на студийных фото.
 Python запускать без `-I`: пакеты стоят в user site-packages.
 
 `tools/.cache/` в git нет. Если пропал `home.html`, восстанови его одним запросом: `curl -s https://ne-son.ru/ -o tools/.cache/home.html`.

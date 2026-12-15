@@ -948,8 +948,8 @@ html.header-hidden .filters {
   max-width: 48rem;
 }
 
-/* шкатулки ниже и шире фигур: полка ниже, чтобы предметы были соразмерны */
-.hall[data-group='boxes'] .shelf {
+/* вырезанные шкатулки ниже и шире фигур: полка ниже, чтобы предметы были соразмерны; на студийных фото полка общая */
+.hall[data-group='boxes'] .shelf:has(.obj.is-cut) {
   --row: clamp(7.5rem, 3.5rem + 8vw, 11.5rem);
 }
 
