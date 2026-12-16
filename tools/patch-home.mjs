@@ -5,6 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { addCollection } from './collection-link.mjs';
+import { isRemoved, HOME_ADD, norm } from './content.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -73,7 +74,8 @@ const jsFixes = [
 
 // ---------- HTML ----------
 const items = JSON.parse(await fs.readFile(path.join(here, '.cache/items.json'), 'utf8'));
-const bySiteTitle = new Map(items.filter((i) => i.fromSite).map((i) => [`${i.dir}|${i.title}`, i]));
+const byTitle = new Map(items.map((i) => [`${i.dir}|${norm(i.title)}`, i]));
+const homePhotos = JSON.parse(await fs.readFile(path.join(here, 'home-photos.json'), 'utf8'));
 let html = await fs.readFile(path.join(orig, 'index.html'), 'utf8');
 html = patch(
   html,
@@ -95,10 +97,36 @@ const dirOf = { stone: 'stone', mosaic: 'mosaic', lacquer: 'lacquer' };
 let linked = 0;
 html = html.replace(/<li class="dir[ "][\s\S]*?(?=<li class="dir[ "]|<\/ol>)/g, (block) => {
   const dir = block.match(/id="dir-btn-(\w+)"/)?.[1];
+  // 18. Состав лент по просьбе галереи (content.mjs): снятые работы убираем, новые встают на их место
+  block = block.replace(/(<li class="work"[^>]*>)([\s\S]*?)(<\/li>)/g, (m, open, body) => {
+    const title = body.match(/class="work__title"[^>]*>([\s\S]*?)<\/span>/)?.[1].replace(/&nbsp;| /g, ' ').replace(/^«|»$/g, '').trim();
+    if (!isRemoved({ dir, title })) return m;
+    const add = HOME_ADD.find((a) => a.dir === dir && a.replaces === title);
+    if (!add) return '';
+    const it = byTitle.get(`${dir}|${norm(add.title)}`);
+    const ph = homePhotos[add.title];
+    if (!it || !ph) throw new Error('нет данных для новой работы на главной: ' + add.title);
+    const ws = Object.keys(ph.files).map(Number).sort((a, b) => a - b);
+    const srcset = ws.map((w) => `${ph.files[w]} ${w}w`).join(', ');
+    const src = ph.files[ws.find((w) => w >= 960) ?? ws.at(-1)];
+    const alt = `${it.dirName} «${it.title}»`;
+    return m
+      .replace(/--ar:\s*[\d.]+/, `--ar: ${(ph.w / ph.h).toFixed(4)}`)
+      .replace(/ src="[^"]*"/, ` src="${src}"`)
+      .replace(/srcset="[^"]*"/, `srcset="${srcset}"`)
+      .replace(/alt="[^"]*"/, `alt="${alt}"`)
+      .replace(/sizes="[^"]*"/, 'sizes="(min-width: 900px) 18vw, 84vw"')
+      .replace(/ width="\d+"/, ` width="${ph.w}"`)
+      .replace(/ height="\d+"/, ` height="${ph.h}"`)
+      .replace(/(class="work__title"[^>]*>)[\s\S]*?(<\/span>)/, `$1«${it.title}»$2`)
+      .replace(/(class="work__meta[^"]*"[^>]*>)[\s\S]*?(<\/span>)/, `$1${it.size}$2`);
+  });
   return block.replace(/(<li class="work"[^>]*>)([\s\S]*?)(<\/li>)/g, (m, open, body, close) => {
     const title = body.match(/class="work__title"[^>]*>([\s\S]*?)<\/span>/)?.[1].replace(/&nbsp;| /g, ' ').replace(/^«|»$/g, '').trim();
-    const it = bySiteTitle.get(`${dirOf[dir]}|${title}`);
+    const it = byTitle.get(`${dirOf[dir]}|${norm(title)}`);
     if (!it) return m;
+    // размер из таблицы галереи, если он отличается от живого сайта («Родник»)
+    if (it.size) body = body.replace(/(class="work__meta[^"]*"[^>]*>)[\s\S]*?(<\/span>)/, `$1${it.size}$2`);
     linked++;
     // 17. «Подробнее» под подписью: видно, что в работу можно перейти.
     // Широкие панно на ПК занимают до половины экрана — для них нужны картинки крупнее, чем у узких фигур

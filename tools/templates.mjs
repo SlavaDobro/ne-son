@@ -1,5 +1,7 @@
 import { addCollection } from './collection-link.mjs';
 // Шаблоны новых страниц: каталог (три варианта показа) и страница изделия.
+// Обрезка по слову для meta description
+const clip = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;:—–\s]+$/, '') + '…');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const plural = (n, one, few, many) => {
@@ -130,6 +132,8 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
     const specs = [
       ['Направление', `<a class="link" href="/catalog/?dir=${it.dir}">${it.dirName}</a>`],
       it.size ? ['Размер', it.size] : null,
+      it.materials ? ['Материалы', esc(it.materials)] : null,
+      it.base ? ['Основа и рама', esc(it.base)] : null,
       ['Где посмотреть', 'в&nbsp;галерее, Москва, Рублёвское шоссе,&nbsp;52А'],
     ].filter(Boolean);
     const firstAr = pics[0].w / pics[0].h;
@@ -178,14 +182,14 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
         <dl class="wp__specs">
           ${specs.map(([k, v]) => `<div class="wp__spec"><dt class="t-label">${k}</dt><dd>${v}</dd></div>`).join('')}
         </dl>
-        <p class="wp__more t-small t-soft">${it.size ? 'Материалы' : 'Размеры, материалы'} и&nbsp;историю создания расскажем в&nbsp;ответе на&nbsp;запрос.</p>
+        ${it.materials ? '' : `<p class="wp__more t-small t-soft">${it.size ? 'Материалы' : 'Размеры, материалы'} и&nbsp;историю создания расскажем в&nbsp;ответе на&nbsp;запрос.</p>`}
       </div>
     </section>
   </div>
 
   <section class="wp__about" aria-labelledby="about-tech">
-    <h2 class="t-h3" id="about-tech">${it.dir === 'boxes' ? 'О шкатулках' : 'О технике'}</h2>
-    <div class="wp__about-text">${dirs[it.dir].paragraphs.map((p) => `<p class="t-body">${p}</p>`).join('')}</div>
+    <h2 class="t-h3" id="about-tech">${it.description ? 'О работе' : it.dir === 'boxes' ? 'О шкатулках' : 'О технике'}</h2>
+    <div class="wp__about-text">${(it.description ? it.description.map(esc) : dirs[it.dir].paragraphs).map((p) => `<p class="t-body">${p}</p>`).join('')}</div>
   </section>
 
   <section class="wp__visit" id="visit" aria-labelledby="visit-title">
@@ -237,7 +241,7 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
 
     return layout({
       title: `${quoted(it.title)} — ${it.dirName.toLowerCase()} — галерея «Не Сон»`,
-      description: `${it.dirName}, ${quoted(it.title)}${it.size ? `, ${it.size}` : ''}. Работа из коллекции галереи «Не Сон». Цена по запросу.`,
+      description: it.description ? clip(it.description.find((p) => p.length > 60) ?? it.description[0], 158) : `${it.dirName}, ${quoted(it.title)}${it.size ? `, ${it.size}` : ''}. Работа из коллекции галереи «Не Сон». Цена по запросу.`,
       canonical: it.url,
       bodyClass: 'page-work',
       body,

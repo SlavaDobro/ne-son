@@ -1,0 +1,26 @@
+{
+ "The Lovers II": {
+  "w": 2260,
+  "h": 3001,
+  "files": {
+   "320": "/_astro/extra/the-lovers-ii-320.webp",
+   "480": "/_astro/extra/the-lovers-ii-480.webp",
+   "640": "/_astro/extra/the-lovers-ii-640.webp",
+   "960": "/_astro/extra/the-lovers-ii-960.webp",
+   "1280": "/_astro/extra/the-lovers-ii-1280.webp",
+   "1600": "/_astro/extra/the-lovers-ii-1600.webp"
+  }
+ },
+ "Вдумчивый подход к выбору вина": {
+  "w": 2448,
+  "h": 3075,
+  "files": {
+   "320": "/_astro/extra/vdumchivyj-podhod-k-vyboru-vina-320.webp",
+   "480": "/_astro/extra/vdumchivyj-podhod-k-vyboru-vina-480.webp",
+   "640": "/_astro/extra/vdumchivyj-podhod-k-vyboru-vina-640.webp",
+   "960": "/_astro/extra/vdumchivyj-podhod-k-vyboru-vina-960.webp",
+   "1280": "/_astro/extra/vdumchivyj-podhod-k-vyboru-vina-1280.webp",
+   "1600": "/_astro/extra/vdumchivyj-podhod-k-vyboru-vina-1600.webp"
+  }
+ }
+}

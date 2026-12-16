@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { localSources } from './sources.mjs';
 import { slugify } from './translit.mjs';
 import { pages } from './templates.mjs';
+import { isRemoved, detailsOf, orientedSize } from './content.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '../site');
@@ -90,6 +91,13 @@ const ORDER = ['stone', 'mosaic', 'lacquer', 'boxes'];
 const items = [];
 for (const id of ORDER) {
   for (const w of dirs[id].works) {
+    if (isRemoved({ dir: id, title: w.title })) continue;
+    // Описание, материалы и размер из таблицы галереи (есть для мозаики и лака)
+    const d = detailsOf({ dir: id, title: w.title });
+    if (d) {
+      if (d.size) w.size = orientedSize(d.size, w.images[0]);
+      Object.assign(w, { materials: d.materials, base: d.base, description: d.description });
+    }
     const slug = slugify(w.title);
     const sizeCm = w.size.match(/(\d+)\s*×\s*(\d+)/);
     items.push({
@@ -149,6 +157,14 @@ for (const [file, html] of Object.entries(out)) {
   await fs.mkdir(path.dirname(p), { recursive: true });
   await fs.writeFile(p, html);
 }
+// Страницы снятых с продажи или удалённых работ не должны оставаться на сайте
+const live = new Set(items.map((i) => i.slug));
+for (const slug of await fs.readdir(path.join(site, 'works'))) {
+  if (!live.has(slug)) {
+    await fs.rm(path.join(site, 'works', slug), { recursive: true });
+    console.log('удалена страница', slug);
+  }
+}
 await fs.writeFile(path.join(here, '.cache/items.json'), JSON.stringify(items, null, 1));
 console.log('страниц:', Object.keys(out).length, '· работ:', items.length);
-for (const id of ORDER) console.log(' ', dirs[id].name, dirs[id].works.length);
+for (const id of ORDER) console.log(' ', dirs[id].name, items.filter((i) => i.dir === id).length);

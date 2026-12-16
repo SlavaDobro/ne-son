@@ -24,6 +24,11 @@ node tools/serve.mjs original 4322 # живой сайт как есть, для
 `npm run images` → `node build.mjs`. Вырезка фона (`python cutout.py` → `python cutclean.py` → `node cutouts.mjs` → `CUTOUTS=1 node build.mjs`) выключена с 15.12: оставляла ореол по контуру. Без `CUTOUTS=1` камень и шкатулки на студийных фото.
 Python запускать без `-I`: пакеты стоят в user site-packages.
 
+Состав коллекции и тексты:
+- `tools/content.mjs`: снятые работы (REMOVED) и новые работы в лентах главной (HOME_ADD). После правки запусти `node build.mjs`, затем `node patch-home.mjs`. Страницы снятых работ build.mjs удаляет сам.
+- Описания, материалы и размеры берутся из таблицы галереи: `python details-from-xlsx.py "../Каталог casaricca/<таблица>.xlsx"` → `tools/details.json` (коммитится).
+- Фото новых работ для главной: `node home-photos.mjs` → `site/_astro/extra/` и `tools/home-photos.json`.
+
 `tools/.cache/` в git нет. Если пропал `home.html`, восстанови его одним запросом: `curl -s https://ne-son.ru/ -o tools/.cache/home.html`.
 
 ## Проверка
