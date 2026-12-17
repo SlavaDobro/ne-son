@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { localSources } from './sources.mjs';
 import { slugify } from './translit.mjs';
 import { pages } from './templates.mjs';
+import { fixContacts, dropCatalogPopover } from './contacts.mjs';
 import { isRemoved, detailsOf, orientedSize, norm, stoneIndex } from './content.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -63,7 +64,7 @@ dirs.boxes = {
   name: DIR_NAMES.boxes,
   short: DIR_SHORT.boxes,
   // Текста о шкатулках на сайте нет. Черновик: заменить текстом галереи
-  paragraphs: ['Шкатулки из коллекции галереи. О материалах и технике каждой работы расскажем по запросу.'],
+  paragraphs: ['Шкатулки ручной работы из&nbsp;натурального камня: малахита, лазурита, чароита, тигрового глаза. Крышки украшены сюжетами, набранными из&nbsp;камня.', 'Каждая шкатулка представлена в&nbsp;галерее, подробности сообщим по&nbsp;запросу.'],
   works: [],
   noteDraft: true,
 };
@@ -144,8 +145,8 @@ const toHome = (html) =>
     .replace(/href="#(\w+)"/g, 'href="/#$1"')
     .replace('«Не Сон» — в начало страницы', '«Не Сон» — на главную');
 const header = toHome(home.slice(home.indexOf('<header'), home.indexOf('<main')));
-const footer = toHome(home.slice(home.indexOf('<footer'), home.indexOf('</footer>') + 9));
-const popovers = home.slice(home.indexOf('</footer>') + 9, home.indexOf('<script type="module"'));
+const footer = fixContacts(toHome(home.slice(home.indexOf('<footer'), home.indexOf('</footer>') + 9)));
+const popovers = dropCatalogPopover(home.slice(home.indexOf('</footer>') + 9, home.indexOf('<script type="module"')));
 
 // Эмблема из брендбука (четырёхлепестковый знак) — та же, что в меню сайта
 const emblem = home.match(/<svg[^>]*class="menu__emblem"[^>]*>([\s\S]*?)<\/svg>/)?.[1];

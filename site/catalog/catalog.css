@@ -1008,3 +1008,15 @@ html.header-hidden .filters {
   white-space: normal;
   text-wrap: balance;
 }
+
+/* окно «Получить информацию»: номер телефона одной строкой, а если не помещается рядом с «Позвонить» — под ним */
+.contact-pop__link:has(.contact-pop__tel) {
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-s);
+}
+.contact-pop__tel {
+  white-space: nowrap;
+  font-size: var(--fs-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}

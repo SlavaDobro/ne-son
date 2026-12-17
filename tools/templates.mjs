@@ -1,4 +1,5 @@
 import { addCollection } from './collection-link.mjs';
+import { ROUTE_URL } from './contacts.mjs';
 // Шаблоны новых страниц: каталог (три варианта показа) и страница изделия.
 // Обрезка по слову для meta description
 const clip = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(' ', n - 1)).replace(/[,;:—–\s]+$/, '') + '…');
@@ -10,7 +11,6 @@ export const plural = (n, one, few, many) => {
   if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
   return many;
 };
-const works = (n) => `${n} ${plural(n, 'работа', 'работы', 'работ')}`;
 
 const widths = (img) => Object.keys(img.files).map(Number).sort((a, b) => a - b);
 const srcset = (img, max = Infinity) =>
@@ -63,12 +63,12 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
 <section class="cat-head container">
   <nav class="crumbs t-label" aria-label="Вы здесь"><a class="link" href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Коллекция</span></nav>
   <h1 class="cat-head__title t-giant">Коллекция</h1>
-  <p class="cat-head__lead t-lead">${works(items.length)} из&nbsp;камня, мозаики и&nbsp;лака. Цены сообщаем по&nbsp;запросу, каждую работу можно увидеть в&nbsp;галерее.</p>
+  <p class="cat-head__lead t-lead">Искусство в&nbsp;камне, мозаике и&nbsp;лаке, созданное вручную. Каждая работа представлена в&nbsp;галерее, подробности сообщим по&nbsp;запросу.</p>
 </section>
 <div class="filters" data-filters>
   <div class="filters__inner container" role="group" aria-label="Залы коллекции">
-    <button class="chip" type="button" data-filter="all" aria-pressed="true">Вся коллекция<span class="chip__count">${items.length}</span></button>
-    ${ORDER.map((d) => `<button class="chip" type="button" data-filter="${d}" aria-pressed="false">${dirs[d].name}<span class="chip__count">${byDir[d].length}</span></button>`).join('')}
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">Вся коллекция</button>
+    ${ORDER.map((d) => `<button class="chip" type="button" data-filter="${d}" aria-pressed="false">${dirs[d].name}</button>`).join('')}
   </div>
 </div>`;
 
@@ -95,7 +95,6 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
     <header class="hall__head">
       <h2 class="hall__title t-h2" id="g-${d}">${dirs[d].name}</h2>
       <p class="hall__sub">${SUB[d] ?? ''}</p>
-      <p class="hall__count t-label">${works(byDir[d].length)}</p>
     </header>
     <ul class="${shelf ? 'shelf' : 'wall'}" role="list">
       ${byDir[d].map((it, k) => (shelf ? shelfItem(it, n === 0 ? k : 99) : wallItem(it, 99))).join('')}
@@ -110,7 +109,7 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
   const out = {};
   out['catalog/index.html'] = layout({
     title: 'Коллекция — галерея «Не Сон»',
-    description: `${works(items.length)} галереи «Не Сон»: камнерезное искусство, флорентийская мозаика, лаковая миниатюра и шкатулки.`,
+    description: 'Коллекция галереи «Не Сон»: камнерезное искусство, флорентийская мозаика, лаковая миниатюра и шкатулки ручной работы.',
     canonical: '/catalog/',
     bodyClass: 'page-catalog',
     body: `${catHead}<div class="cat-body" data-catalog>${catalogBody}<p class="cat-empty container" data-empty hidden>В этом зале пока нет работ.</p></div>`,
@@ -124,7 +123,7 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
     bodyClass: 'page-404',
     body: `<section class="cat-head container">
   <h1 class="cat-head__title t-giant">Такой страницы нет</h1>
-  <p class="cat-head__lead t-lead">Возможно, работа уже продана или адрес набран с&nbsp;ошибкой. Все работы, которые можно увидеть в&nbsp;галерее, собраны на&nbsp;странице коллекции.</p>
+  <p class="cat-head__lead t-lead">Возможно, работа уже продана или адрес набран с&nbsp;ошибкой. Работы, которые можно увидеть в&nbsp;галерее, собраны на&nbsp;странице коллекции.</p>
   <p class="nf__actions"><a class="btn btn--solid" href="/catalog/">Смотреть коллекцию</a><a class="btn btn--line" href="/">На главную</a></p>
 </section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
@@ -139,7 +138,7 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
     const similar = [1, 2, 3, 4].map((k) => list[(idx + k) % list.length]).filter((x) => x !== it);
     const pics = shots(it);
     const many = pics.length > 1;
-    const msg = `Здравствуйте! Интересует работа ${quoted(it.title)} (${it.dirName.toLowerCase()}). Подскажите, пожалуйста, цену и наличие. https://ne-son.ru${it.url}`;
+    const msg = `Здравствуйте! Интересует работа ${quoted(it.title)} (${it.dirName.toLowerCase()}). Расскажите, пожалуйста, подробнее о работе. https://ne-son.ru${it.url}`;
     const lbData = pics.map((im, i) => ({ src: pick(im, 1600), big: biggest(im), w: im.w, h: im.h, alt: altOf(it, i) }));
     const specs = [
       ['Направление', `<a class="link" href="/catalog/?dir=${it.dir}">${it.dirName}</a>`],
@@ -184,10 +183,10 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
         <h1 class="wp__title t-h2" id="work-title">${quoted(it.title)}</h1>
         ${it.size ? `<p class="wp__size t-lead">${it.size}</p>` : ''}
         <div class="wp__buy">
-          <p class="wp__price">Цена по&nbsp;запросу</p>
-          <p class="wp__price-note t-small t-soft">Напишите в&nbsp;мессенджер или позвоните&nbsp;— расскажем о&nbsp;стоимости, наличии и&nbsp;истории работы.</p>
+          <p class="wp__price">Информация по&nbsp;запросу</p>
+          <p class="wp__price-note t-small t-soft">Напишите в&nbsp;мессенджер или позвоните&nbsp;— расскажем о&nbsp;работе подробнее и&nbsp;договоримся о&nbsp;показе в&nbsp;галерее.</p>
           <div class="wp__actions">
-            <button class="btn btn--solid" type="button" popovertarget="ask-popover" data-contact-trigger>Узнать цену</button>
+            <button class="btn btn--solid" type="button" popovertarget="ask-popover" data-contact-trigger>Получить информацию</button>
             <a class="btn btn--line" href="#visit">Посмотреть в&nbsp;галерее</a>
           </div>
         </div>
@@ -206,8 +205,8 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
 
   <section class="wp__visit" id="visit" aria-labelledby="visit-title">
     <h2 class="t-h3" id="visit-title">Увидеть вживую</h2>
-    <p class="t-body-l">Работа представлена в&nbsp;галерее: Москва, Рублёвское шоссе,&nbsp;52А, Casa&nbsp;Ricca&nbsp;Expo (−1&nbsp;этаж), с&nbsp;10:00 до&nbsp;21:00. Предупредите о&nbsp;визите, и&nbsp;мы подготовим работу к&nbsp;показу.</p>
-    <div class="wp__visit-links"><a class="link" href="tel:+79164833946">+7 916 483-39-46</a><a class="link" href="https://yandex.ru/maps/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D0%A0%D1%83%D0%B1%D0%BB%D1%91%D0%B2%D1%81%D0%BA%D0%BE%D0%B5%20%D1%88%D0%BE%D1%81%D1%81%D0%B5%2C%2052%D0%90" target="_blank" rel="noopener">Маршрут в&nbsp;Яндекс Картах ↗</a></div>
+    <p class="t-body">Работа представлена в&nbsp;галерее: Москва, Рублёвское шоссе,&nbsp;52А, Casa&nbsp;Ricca&nbsp;Expo (−1&nbsp;этаж), с&nbsp;10:00 до&nbsp;21:00. Предупредите о&nbsp;визите, и&nbsp;мы подготовим работу к&nbsp;показу.</p>
+    <div class="wp__visit-links"><a class="link" href="tel:+79164833946">+7 916 483-39-46</a><a class="link" href="${ROUTE_URL}" target="_blank" rel="noopener">Построить маршрут в&nbsp;Яндекс Картах ↗</a></div>
   </section>
 
   <nav class="wp__pager" aria-label="Другие работы направления">
@@ -231,13 +230,13 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
 
     const ask = `
 <div class="contact-pop" id="ask-popover" popover data-contact-popover data-astro-cid-sws2tldw>
-  <p class="t-label t-mute" data-astro-cid-sws2tldw>Узнать цену ${esc(quoted(it.title))}</p>
+  <p class="t-label t-mute" data-astro-cid-sws2tldw>Информация о&nbsp;работе ${esc(quoted(it.title))}</p>
   <p class="t-small t-soft" data-astro-cid-sws2tldw>В WhatsApp сообщение с&nbsp;названием работы уже написано, останется отправить.</p>
   <ul class="contact-pop__list" role="list" data-astro-cid-sws2tldw>
     <li data-astro-cid-sws2tldw><a class="contact-pop__link" href="https://wa.me/79164833946?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" data-astro-cid-sws2tldw><span data-astro-cid-sws2tldw>WhatsApp</span><span aria-hidden="true" data-astro-cid-sws2tldw>↗</span></a></li>
     <li data-astro-cid-sws2tldw><a class="contact-pop__link" href="https://t.me/EvgeniyZas" target="_blank" rel="noopener" data-astro-cid-sws2tldw><span data-astro-cid-sws2tldw>Telegram</span><span aria-hidden="true" data-astro-cid-sws2tldw>↗</span></a></li>
     <li data-astro-cid-sws2tldw><a class="contact-pop__link" href="https://max.ru/u/f9LHodD0cOIPK7hs8m4C6o240d0Pr5StZiKwfY_PoL0ViU4OpWl02KALOF0" target="_blank" rel="noopener" data-astro-cid-sws2tldw><span data-astro-cid-sws2tldw>MAX</span><span aria-hidden="true" data-astro-cid-sws2tldw>↗</span></a></li>
-    <li data-astro-cid-sws2tldw><a class="contact-pop__link" href="tel:+79164833946" data-astro-cid-sws2tldw><span data-astro-cid-sws2tldw>Позвонить</span><span aria-hidden="true" data-astro-cid-sws2tldw>+7 916 483-39-46</span></a></li>
+    <li data-astro-cid-sws2tldw><a class="contact-pop__link" href="tel:+79164833946" data-astro-cid-sws2tldw><span data-astro-cid-sws2tldw>Позвонить</span><span class="contact-pop__tel" data-astro-cid-sws2tldw>+7&nbsp;916&nbsp;483-39-46</span></a></li>
   </ul>
 </div>
 <dialog class="lb" data-lightbox aria-label="Фотографии ${esc(quoted(it.title))}">
@@ -253,7 +252,7 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
 
     return layout({
       title: `${quoted(it.title)} — ${it.dirName.toLowerCase()} — галерея «Не Сон»`,
-      description: it.description ? clip(it.description.find((p) => p.length > 60) ?? it.description[0], 158) : `${it.dirName}, ${quoted(it.title)}${it.size ? `, ${it.size}` : ''}. Работа из коллекции галереи «Не Сон». Цена по запросу.`,
+      description: it.description ? clip(it.description.find((p) => p.length > 60) ?? it.description[0], 158) : `${it.dirName}, ${quoted(it.title)}${it.size ? `, ${it.size}` : ''}. Работа из коллекции галереи «Не Сон». Подробности по запросу.`,
       canonical: it.url,
       bodyClass: 'page-work',
       body,

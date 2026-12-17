@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { addCollection } from './collection-link.mjs';
 import { isRemoved, HOME_ADD, norm } from './content.mjs';
+import { fixContacts, dropCatalogPopover } from './contacts.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -84,13 +85,15 @@ html = patch(
   ],
   'index.html',
 );
-html = html.replace(/Полный\s+каталог\s+коллекции\s+—\s+по\s+запросу/, 'Все работы коллекции на&nbsp;одной странице');
+html = html.replace(/Полный\s+каталог\s+коллекции\s+—\s+по\s+запросу/, 'Работы коллекции на&nbsp;одной странице');
+// Карта Google и маршрут в Яндекс Картах (contacts.mjs)
+html = dropCatalogPopover(fixContacts(html));
 // wget превратил якоря в «index.html#about» — возвращаем как на живом сайте, иначе не работает плавная прокрутка
 html = html.replace(/href="index\.html#/g, 'href="#');
-// кнопка рядом с «Запросить каталог»
+// «Смотреть коллекцию» вместо «Запросить каталог»: полного каталога пока нет, кнопку галерея попросила убрать (17.12.2026)
 html = html.replace(
   /<button class="btn btn--solid"([^>]*popovertarget="catalog-popover"[^>]*>)Запросить каталог<\/button>/,
-  '<span class="dirs__cta-actions"><a class="btn btn--solid" href="/catalog/">Смотреть коллекцию</a><button class="btn btn--line"$1Запросить каталог</button></span>',
+  '<span class="dirs__cta-actions"><a class="btn btn--solid" href="/catalog/">Смотреть коллекцию</a></span>',
 );
 // работы в лентах направлений ведут на страницы изделий
 const dirOf = { stone: 'stone', mosaic: 'mosaic', lacquer: 'lacquer' };
