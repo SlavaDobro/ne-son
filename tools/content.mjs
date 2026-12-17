@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const norm = (t) => t.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+// Сравнение названий без регистра, «ё», пробелов и знаков: «А.С. Пушкин» = «А. С. Пушкин»
+export const norm = (t) => t.toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]+/gu, '');
 export const sameWork = (a, b) => a.dir === b.dir && norm(a.title) === norm(b.title);
 
 // Сняты с сайта по просьбе галереи 16.12.2026: «Хан» продан, «Майкл» и «Тамерлан» убрать из мозаики
@@ -14,7 +15,12 @@ export const REMOVED = [
   { dir: 'mosaic', title: 'Майкл' },
   { dir: 'mosaic', title: 'Тамерлан' },
 ];
-export const isRemoved = (it) => REMOVED.some((r) => sameWork(r, it));
+// Камнерезное искусство: галерея 17.12.2026 оставила 11 работ, остальные сняты (проданы, у арт-дилеров, «Россия» — для закрытого круга).
+// Порядок — как в её архиве «Фигурки»: так работы стоят в каталоге и в ленте главной.
+export const STONE_ONLY = ['Пётр I', 'Щелкунчик', 'Антракт', 'А. С. Пушкин', 'Овинник', 'Цветение', 'Кактус', 'Мышиный король', 'Пушкарь', 'Сокольничий', 'Рыбак'];
+export const stoneIndex = (title) => STONE_ONLY.findIndex((t) => norm(t) === norm(title));
+
+export const isRemoved = (it) => REMOVED.some((r) => sameWork(r, it)) || (it.dir === 'stone' && stoneIndex(it.title) < 0);
 
 // Новые работы в лентах главной. Фото без рамы, как у остальных работ на главной (папка клиента «Мозаика без рам 16.12»).
 // replaces — карточка, на место которой встаёт работа
@@ -29,8 +35,9 @@ export const details = JSON.parse(fs.readFileSync(path.join(here, 'details.json'
 export const detailsOf = (it) => details.find((d) => sameWork(d, it));
 
 // В таблице ширина и высота местами переставлены («Орёл», «Русский ковчег»): ставим их по пропорциям фото
+// Только для плоских работ «ширина × высота»; объёмные размеры камня («30 × 20 × 18 см», «высота 26 см») — как в таблице
 export function orientedSize(size, photo) {
-  const m = size.match(/(\d+)\s*×\s*(\d+)/);
+  const m = size.match(/^(\d+)\s*×\s*(\d+) см$/);
   if (!m || !photo) return size;
   const [lo, hi] = [+m[1], +m[2]].sort((a, b) => a - b);
   return photo.w >= photo.h ? `${hi} × ${lo} см` : `${lo} × ${hi} см`;

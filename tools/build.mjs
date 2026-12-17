@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { localSources } from './sources.mjs';
 import { slugify } from './translit.mjs';
 import { pages } from './templates.mjs';
-import { isRemoved, detailsOf, orientedSize } from './content.mjs';
+import { isRemoved, detailsOf, orientedSize, norm, stoneIndex } from './content.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '../site');
@@ -77,7 +77,7 @@ for (const src of localSources) {
     continue;
   }
   const dir = dirs[src.dir];
-  const existing = dir.works.find((w) => w.title === src.title);
+  const existing = dir.works.find((w) => norm(w.title) === norm(src.title));
   if (existing) {
     existing.images = imgs;
     existing.hiRes = true;
@@ -86,16 +86,19 @@ for (const src of localSources) {
   }
 }
 
+// Камень — в порядке архива галереи (STONE_ONLY), работы вне списка ниже снимаются
+dirs.stone.works.sort((a, b) => (stoneIndex(a.title) + 1 || 99) - (stoneIndex(b.title) + 1 || 99));
+
 // ---------- 3. Плоский список изделий ----------
 const ORDER = ['stone', 'mosaic', 'lacquer', 'boxes'];
 const items = [];
 for (const id of ORDER) {
   for (const w of dirs[id].works) {
     if (isRemoved({ dir: id, title: w.title })) continue;
-    // Описание, материалы и размер из таблицы галереи (есть для мозаики и лака)
+    // Описание, материалы и размер из таблицы галереи (мозаика, лак, камень)
     const d = detailsOf({ dir: id, title: w.title });
     if (d) {
-      if (d.size) w.size = orientedSize(d.size, w.images[0]);
+      if (d.size) w.size = id === 'stone' ? d.size : orientedSize(d.size, w.images[0]);
       Object.assign(w, { materials: d.materials, base: d.base, description: d.description });
     }
     const slug = slugify(w.title);

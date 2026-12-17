@@ -5,6 +5,7 @@
 
 const ROOT = 'Каталог casaricca/Каталог casaricca';
 const STONE = `${ROOT}/Камнерезные работы`;
+const FIG = 'Каталог casaricca/Фигурки 17.12/Фигурки';
 const BOX = `${ROOT}/Шкатулки`;
 const MOS = `${ROOT}/1.Флорентийская мозаика`;
 const LAC = `${ROOT}/2. Лаковая живопись`;
@@ -12,22 +13,19 @@ const LAC = `${ROOT}/2. Лаковая живопись`;
 const shots = (dir, files) => files.map((f) => `${dir}/${f}`);
 
 export const localSources = [
-  // Камнерезное искусство: совпадают с сайтом — берём все ракурсы
-  { dir: 'stone', title: 'Щелкунчик', files: shots(`${STONE}/Щелкунчик`, ['IMG_3154.jpeg', 'IMG_3155.jpeg', 'IMG_3157.jpeg']) },
-  { dir: 'stone', title: 'А. С. Пушкин', files: shots(`${STONE}/Пушкин`, ['IMG_3178.jpeg', 'IMG_3179.jpeg', 'IMG_3180.jpeg']) },
-  { dir: 'stone', title: 'Кактус', files: shots(`${STONE}/Кактус`, ['IMG_3169.jpeg', 'IMG_3170.jpeg']) },
-  { dir: 'stone', title: 'Пушкарь', files: shots(`${STONE}/Пушкарь`, ['IMG_3190.jpeg', 'IMG_3191.jpeg', 'IMG_3193.jpeg']) },
-  // Камнерезное искусство: новых на сайте нет
-  { dir: 'stone', title: 'Пётр I', slug: 'petr-i', files: shots(`${STONE}/Петр 1`, ['IMG_3183.jpeg', 'IMG_3184.jpeg', 'IMG_3186.jpeg']) },
-  { dir: 'stone', title: 'Выпуск птиц на волю', slug: 'vypusk-ptic-na-volyu', files: shots(`${STONE}/Выпуск птиц на волю`, ['IMG_3410.jpeg', 'IMG_3411.jpeg', 'IMG_3426.jpeg']) },
-  { dir: 'stone', title: 'Крысиный король', slug: 'krysinyj-korol', files: shots(`${STONE}/Крысиный король`, ['IMG_3427.jpeg', 'IMG_3428.jpeg']) },
-  { dir: 'stone', title: 'Курочка Ряба', slug: 'kurochka-ryaba', files: shots(`${STONE}/Курочка Ряба`, ['IMG_3414.jpeg', 'IMG_3415.jpeg', 'IMG_3425.jpeg']) },
-  { dir: 'stone', title: 'Лев', slug: 'lev', files: shots(`${STONE}/Лев`, ['IMG_3164.jpeg', 'IMG_3165.jpeg', 'IMG_3166.jpeg']) },
-  { dir: 'stone', title: 'Носорог', slug: 'nosorog', files: shots(`${STONE}/Носорог`, ['IMG_3401.jpeg', 'IMG_3402.jpeg']) },
-  { dir: 'stone', title: 'Овинник', slug: 'ovinnik', files: shots(`${STONE}/Овинник`, ['IMG_3176.jpeg', 'IMG_3177.jpeg']) },
-  { dir: 'stone', title: 'Роза', slug: 'roza', files: shots(`${STONE}/Роза`, ['IMG_3405.jpeg', 'IMG_3406.jpeg']) },
-  { dir: 'stone', title: 'Россия', slug: 'rossiya', files: shots(`${STONE}/Россия`, ['IMG_3198.jpeg', 'IMG_3199.jpeg', 'IMG_3200.jpeg', 'IMG_3201.jpeg']) },
-  { dir: 'stone', title: 'Сокол и заяц', slug: 'sokol-i-zayac', files: shots(`${STONE}/Сокол и заяц`, ['IMG_3397.jpeg', 'IMG_3398.jpeg', 'IMG_3429.jpeg']) },
+  // Камнерезное искусство: 11 работ, которые галерея оставила на сайте 17.12.2026, в порядке её архива «Фигурки».
+  // Обработанные фото на едином бежевом фоне. Остальные камнерезные работы сняты (STONE_ONLY в content.mjs).
+  { dir: 'stone', title: 'Пётр I', slug: 'petr-i', files: shots(`${FIG}/1.Петр 1`, ['Петр1.jpeg', 'Петр 2.jpeg', 'Петр3.jpeg']) },
+  { dir: 'stone', title: 'Щелкунчик', files: shots(`${FIG}/2.Щелкунчик/После обработки`, ['Щелкунчик 1.jpeg', 'Щелкунчик 2.jpeg', 'Щелкунчик 3.jpeg']) },
+  { dir: 'stone', title: 'Антракт', files: shots(`${FIG}/3.Антракт`, ['Антракт 1.jpeg', 'Антракт2.jpeg']) },
+  { dir: 'stone', title: 'А. С. Пушкин', files: shots(`${FIG}/4.Пушкин/Полсе обработки`, ['Пушкин 1.jpeg', 'Пушкин 2.jpeg', 'Пушкин 3.jpeg']) },
+  { dir: 'stone', title: 'Овинник', slug: 'ovinnik', files: shots(`${FIG}/5.Амбарный/После обработки`, ['Амбарный 1.jpeg', 'Амбарный 2.jpeg']) },
+  { dir: 'stone', title: 'Цветение', slug: 'cvetenie', files: shots(`${FIG}/6.Ваза с розой/После обработки`, ['1.jpeg', '2.jpeg', '3.jpeg']) },
+  { dir: 'stone', title: 'Кактус', files: shots(`${FIG}/7.Кактус/После обработки`, ['Кактус 1.jpeg', 'Кактус 2.jpeg']) },
+  { dir: 'stone', title: 'Мышиный король', slug: 'myshinyj-korol', files: shots(`${FIG}/8.Мышинный король/После обработки`, ['Мышинный король1.jpeg', 'Мышинный король2.jpeg', 'Мышинный король3.jpeg']) },
+  { dir: 'stone', title: 'Пушкарь', files: shots(`${FIG}/9.Пушкарь/Обработанные фото`, ['Пушкарь 1.jpeg', 'Пушкарь2.jpeg', 'Пушкарь 3.jpeg']) },
+  { dir: 'stone', title: 'Сокольничий', slug: 'sokolnichij', files: shots(`${FIG}/10.Сокольничий/Полсе обработки`, ['Сокольничий.jpeg', 'Сокольничий2.jpeg', 'Сокольничий3.jpeg']) },
+  { dir: 'stone', title: 'Рыбак', slug: 'rybak', files: shots(`${FIG}/11.Рыбак/Рыбак`, ['Рыбак1.jpeg', 'Рыбак2.jpeg', 'Рыбак3.jpeg']) },
 
   // Шкатулки — отдельная папка у клиента, на сайте их пока нет
   { dir: 'boxes', title: 'Малахит', slug: 'malahit', files: shots(`${BOX}/Малахит`, ['IMG_3124.jpeg', 'IMG_3125.jpeg', 'IMG_3126.jpeg']) },

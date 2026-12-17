@@ -25,8 +25,9 @@ node tools/serve.mjs original 4322 # живой сайт как есть, для
 Python запускать без `-I`: пакеты стоят в user site-packages.
 
 Состав коллекции и тексты:
-- `tools/content.mjs`: снятые работы (REMOVED) и новые работы в лентах главной (HOME_ADD). После правки запусти `node build.mjs`, затем `node patch-home.mjs`. Страницы снятых работ build.mjs удаляет сам.
-- Описания, материалы и размеры берутся из таблицы галереи: `python details-from-xlsx.py "../Каталог casaricca/<таблица>.xlsx"` → `tools/details.json` (коммитится).
+- `tools/content.mjs`: снятые работы (REMOVED), состав и порядок камня (STONE_ONLY) и новые работы в лентах главной (HOME_ADD). После правки запусти `node build.mjs`, затем `node patch-home.mjs`. Страницы снятых работ build.mjs удаляет сам.
+- Описания, материалы и размеры берутся из таблиц галереи, всех сразу: `python details-from-xlsx.py "../Каталог casaricca/Для сайта 15.12.2026.xlsx" "../Каталог casaricca/Выгрузка для сайта 17.12.2026.xlsx"` → `tools/details.json` (коммитится).
+- Если фото работы поменялись, а адрес тот же, сначала удали её старые `site/catalog/img/<slug>-*.webp`: `npm run images` готовые файлы не перезаписывает.
 - Фото новых работ для главной: `node home-photos.mjs` → `site/_astro/extra/` и `tools/home-photos.json`.
 
 `tools/.cache/` в git нет. Если пропал `home.html`, восстанови его одним запросом: `curl -s https://ne-son.ru/ -o tools/.cache/home.html`.

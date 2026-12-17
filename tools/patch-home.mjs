@@ -97,6 +97,33 @@ const dirOf = { stone: 'stone', mosaic: 'mosaic', lacquer: 'lacquer' };
 let linked = 0;
 html = html.replace(/<li class="dir[ "][\s\S]*?(?=<li class="dir[ "]|<\/ol>)/g, (block) => {
   const dir = block.match(/id="dir-btn-(\w+)"/)?.[1];
+  // 19. Камень: лента собирается заново — 11 работ галереи (17.12.2026) в порядке её архива,
+  // на новых обработанных фото (первый ракурс из каталога). Разметка карточки — как у живого сайта.
+  if (dir === 'stone') {
+    const cards = [...block.matchAll(/<li class="work"[^>]*>[\s\S]*?<\/li>/g)];
+    if (!cards.length) throw new Error('нет карточек камня на главной');
+    const tpl = cards[0][0];
+    const altPrefix = tpl.match(/alt="([^«"]*)«/)?.[1] ?? '';
+    const stone = items.filter((i) => i.dir === 'stone');
+    const html = stone
+      .map((it) => {
+        const img = it.images[0];
+        const ws = Object.keys(img.files).map(Number).filter((w) => w <= 1600).sort((a, b) => a - b);
+        const url = (w) => img.files[w].replace(/^\//, '');
+        return tpl
+          .replace(/--ar:\s*[\d.]+/, `--ar: ${(img.w / img.h).toFixed(4)}`)
+          .replace(/ src="[^"]*"/, ` src="${url(ws.find((w) => w >= 960) ?? ws.at(-1))}"`)
+          .replace(/srcset="[^"]*"/, `srcset="${ws.map((w) => `${url(w)} ${w}w`).join(', ')}"`)
+          .replace(/alt="[^"]*"/, `alt="${altPrefix}«${it.title}»"`)
+          .replace(/ width="\d+"/, ` width="${img.w}"`)
+          .replace(/ height="\d+"/, ` height="${img.h}"`)
+          .replace(/(class="work__title"[^>]*>)[\s\S]*?(<\/span>)/, `$1«${it.title}»$2`);
+      })
+      .join('');
+    const start = cards[0].index;
+    const end = cards.at(-1).index + cards.at(-1)[0].length;
+    block = block.slice(0, start) + html + block.slice(end);
+  }
   // 18. Состав лент по просьбе галереи (content.mjs): снятые работы убираем, новые встают на их место
   block = block.replace(/(<li class="work"[^>]*>)([\s\S]*?)(<\/li>)/g, (m, open, body) => {
     const title = body.match(/class="work__title"[^>]*>([\s\S]*?)<\/span>/)?.[1].replace(/&nbsp;| /g, ' ').replace(/^«|»$/g, '').trim();
