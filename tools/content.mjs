@@ -32,6 +32,16 @@ export const HOME_PHOTOS = 'Каталог casaricca/Мозаика без ра�
 
 // Описания, материалы и размеры из таблицы галереи (python details-from-xlsx.py)
 export const details = JSON.parse(fs.readFileSync(path.join(here, 'details.json'), 'utf8'));
+// Описания, переписанные без примет машинного текста (17.12.2026), поверх текстов из таблицы.
+// details.json перезаписывается из xlsx, поэтому правки лежат отдельно: descriptions.json, ключ «dir|название».
+// В «from» — начало исходного текста: если в таблице описание поменялось, правка не применяется (и скрипт предупредит).
+const rewritten = JSON.parse(fs.readFileSync(path.join(here, 'descriptions.json'), 'utf8'));
+for (const d of details) {
+  const r = rewritten[`${d.dir}|${d.title}`];
+  if (!r || !d.description) continue;
+  if (d.description.join(' ').startsWith(r.from)) d.description = r.text;
+  else console.warn(`descriptions.json: описание «${d.title}» в таблице изменилось — показан текст из таблицы, правку нужно обновить`);
+}
 export const detailsOf = (it) => details.find((d) => sameWork(d, it));
 
 // В таблице ширина и высота местами переставлены («Орёл», «Русский ковчег»): ставим их по пропорциям фото

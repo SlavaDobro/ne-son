@@ -8,6 +8,7 @@ import { localSources } from './sources.mjs';
 import { slugify } from './translit.mjs';
 import { pages } from './templates.mjs';
 import { fixContacts, dropCatalogPopover } from './contacts.mjs';
+import { DIR_TEXT } from './texts.mjs';
 import { isRemoved, detailsOf, orientedSize, norm, stoneIndex } from './content.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -56,7 +57,7 @@ for (const chunk of chunks) {
       fromSite: true,
     });
   }
-  dirs[id] = { id, name: DIR_NAMES[id] ?? id, short: DIR_SHORT[id] ?? id, paragraphs, works };
+  dirs[id] = { id, name: DIR_NAMES[id] ?? id, short: DIR_SHORT[id] ?? id, paragraphs: DIR_TEXT[id] ?? paragraphs, works };
 }
 
 dirs.boxes = {

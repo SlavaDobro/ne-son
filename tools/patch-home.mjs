@@ -7,6 +7,7 @@ import path from 'node:path';
 import { addCollection } from './collection-link.mjs';
 import { isRemoved, HOME_ADD, norm } from './content.mjs';
 import { fixContacts, dropCatalogPopover } from './contacts.mjs';
+import { HOME_TEXT, retext, redirs } from './texts.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -88,6 +89,9 @@ html = patch(
 html = html.replace(/Полный\s+каталог\s+коллекции\s+—\s+по\s+запросу/, 'Работы коллекции на&nbsp;одной странице');
 // Карта Google и маршрут в Яндекс Картах (contacts.mjs)
 html = dropCatalogPopover(fixContacts(html));
+// Тексты без примет машинного текста (texts.mjs, 17.12.2026)
+html = redirs(html);
+for (const [prefix, text] of HOME_TEXT) html = retext(html, prefix, text);
 // wget превратил якоря в «index.html#about» — возвращаем как на живом сайте, иначе не работает плавная прокрутка
 html = html.replace(/href="index\.html#/g, 'href="#');
 // «Смотреть коллекцию» вместо «Запросить каталог»: полного каталога пока нет, кнопку галерея попросила убрать (17.12.2026)
