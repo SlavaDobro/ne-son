@@ -11,3 +11,6 @@ wget.log
 
 # отчёты
 *.docx
+
+# архивы сайта для заказчика (tools/release.mjs)
+releases/

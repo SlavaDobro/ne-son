@@ -3,6 +3,7 @@
 // Что меняется относительно site/:
 //  - пути от корня (/catalog/, /_astro/, /works/…) получают префикс /ne-son/ — сайт живёт в подпапке;
 //  - noindex и robots.txt: превью не должно попасть в поиск рядом с живым ne-son.ru;
+//  - без счётчика Метрики и меток Вебмастера: превью не должно попадать в статистику;
 //  - .nojekyll: иначе Pages не отдаст папку _astro (Jekyll пропускает папки с «_»).
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -20,6 +21,8 @@ await fs.cp(src, out, { recursive: true });
 
 const rewrite = (html) =>
   html
+    // счётчик Метрики и метки Вебмастера — только для живого ne-son.ru (analytics.mjs)
+    .replace(/<!-- ne-son:analytics -->[\s\S]*?<!-- \/ne-son:analytics -->/g, '')
     // атрибуты: href="/x", src="/x", srcset="/x …", content="/x"; но не "//host"
     .replace(/((?:href|src|srcset|content|action|poster)=")\/(?!\/)/g, `$1${BASE}`)
     // остальные кандидаты в srcset: ", /x 960w"

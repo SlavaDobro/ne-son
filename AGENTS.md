@@ -18,6 +18,8 @@ node tools/serve.mjs original 4322 # живой сайт как есть, для
 
 - `node patch-home.mjs` пересобирает главную из `original/` + `motion-fixes.css`, `works-nav.js`, `collection-link.mjs`. Нужен `.cache/items.json`.
 - `node build.mjs` пересобирает каталог и 59 страниц работ (`templates.mjs`). Нужны `.cache/home.html`, `.cache/images.json`, `.cache/cutouts.json`.
+- `node analytics.mjs` ставит на все страницы счётчик Яндекс Метрики и метки Вебмастера из `content.mjs` (METRIKA_ID, VERIFY). Запускать после `build.mjs` и `patch-home.mjs`: они пересоздают страницы без счётчика. На превью GitHub Pages блок вырезается.
+- `node release.mjs` собирает архив для заказчика `releases/ne-son-site-ДАТА.zip` (в git нет): папка `site` без неиспользуемых картинок и инструкция по загрузке на хостинг. Порядок: `build.mjs` → `patch-home.mjs` → `analytics.mjs` → `release.mjs`.
 - `node pages.mjs` собирает копию для GitHub Pages с префиксом `/ne-son/` в `.cache/pages`. Локально нужен только для проверки: на GitHub это делает Actions.
 
 Фото меняются редко, это отдельный конвейер. Ему нужна папка клиента `Каталог casaricca/`, её нет в git:

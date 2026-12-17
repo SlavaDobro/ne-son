@@ -160,6 +160,43 @@ for (const [file, html] of Object.entries(out)) {
   await fs.mkdir(path.dirname(p), { recursive: true });
   await fs.writeFile(p, html);
 }
+// Карта сайта для поисковиков (robots.txt живого сайта ссылается на /sitemap.xml)
+const urls = ['/', '/catalog/', ...items.map((i) => i.url)];
+const today = new Date().toISOString().slice(0, 10);
+await fs.writeFile(
+  path.join(site, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>https://ne-son.ru${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`,
+);
+// Настройки для хостинга на Apache: страница 404, сжатие, кэш (инструкция для заказчика — в архиве сайта)
+await fs.writeFile(
+  path.join(site, '.htaccess'),
+  [
+    'ErrorDocument 404 /404.html',
+    'AddDefaultCharset utf-8',
+    'AddType image/webp .webp',
+    'AddType font/woff2 .woff2',
+    '<IfModule mod_deflate.c>',
+    '  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml application/xml text/xml text/plain',
+    '</IfModule>',
+    '<IfModule mod_expires.c>',
+    '  ExpiresActive On',
+    '  ExpiresDefault "access plus 1 hour"',
+    '  ExpiresByType text/html "access plus 0 seconds"',
+    '  # файлы с хешем в имени (_astro) не меняются — можно кэшировать надолго',
+    '  ExpiresByType image/webp "access plus 30 days"',
+    '  ExpiresByType image/jpeg "access plus 30 days"',
+    '  ExpiresByType image/png "access plus 30 days"',
+    '  ExpiresByType image/svg+xml "access plus 30 days"',
+    '  ExpiresByType video/mp4 "access plus 30 days"',
+    '  ExpiresByType font/woff2 "access plus 1 year"',
+    '  ExpiresByType text/css "access plus 7 days"',
+    '  ExpiresByType application/javascript "access plus 7 days"',
+    '  ExpiresByType text/javascript "access plus 7 days"',
+    '</IfModule>',
+    '',
+  ].join('\n'),
+);
+
 // Страницы снятых с продажи или удалённых работ не должны оставаться на сайте
 const live = new Set(items.map((i) => i.slug));
 for (const slug of await fs.readdir(path.join(site, 'works'))) {

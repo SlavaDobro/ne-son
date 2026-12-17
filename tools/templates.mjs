@@ -116,7 +116,19 @@ export function pages({ items, dirs, ORDER, header, footer, popovers, emblem }) 
     body: `${catHead}<div class="cat-body" data-catalog>${catalogBody}<p class="cat-empty container" data-empty hidden>В этом зале пока нет работ.</p></div>`,
   });
 
-  // ---------- страница изделия ----------
+  // ---------- страница 404 (Apache: ErrorDocument в .htaccess; GitHub Pages берёт 404.html сам) ----------
+  out['404.html'] = layout({
+    title: 'Такой страницы нет — галерея «Не Сон»',
+    description: 'Страница не найдена. Вся коллекция галереи «Не Сон» — на странице коллекции.',
+    canonical: '/404.html',
+    bodyClass: 'page-404',
+    body: `<section class="cat-head container">
+  <h1 class="cat-head__title t-giant">Такой страницы нет</h1>
+  <p class="cat-head__lead t-lead">Возможно, работа уже продана или адрес набран с&nbsp;ошибкой. Все работы, которые можно увидеть в&nbsp;галерее, собраны на&nbsp;странице коллекции.</p>
+  <p class="nf__actions"><a class="btn btn--solid" href="/catalog/">Смотреть коллекцию</a><a class="btn btn--line" href="/">На главную</a></p>
+</section>`,
+  }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex">');
+
   for (const it of items) out[`works/${it.slug}/index.html`] = workPage(it);
 
   function workPage(it) {

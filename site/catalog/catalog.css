@@ -989,3 +989,22 @@ html.header-hidden .filters {
   height: auto;
   aspect-ratio: var(--ar);
 }
+
+/* страница 404 */
+.nf__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin-top: var(--space-l);
+}
+.page-404 main {
+  min-height: 60vh;
+}
+.page-404 .cat-head {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* у t-giant запрет переноса (рассчитан на одно слово «Коллекция»), здесь три слова */
+.page-404 .cat-head__title {
+  white-space: normal;
+  text-wrap: balance;
+}

@@ -42,3 +42,9 @@ export function orientedSize(size, photo) {
   const [lo, hi] = [+m[1], +m[2]].sort((a, b) => a - b);
   return photo.w >= photo.h ? `${hi} × ${lo} см` : `${lo} × ${hi} см`;
 }
+
+// Счётчик Яндекс Метрики и метки подтверждения прав в Вебмастере (Яндекс, Google).
+// Пусто — на сайте ничего нет. Заполнить и запустить node analytics.mjs (или всю сборку): код встанет на все страницы.
+// На превью GitHub Pages счётчик не попадает (pages.mjs вырезает блок), чтобы не портить статистику.
+export const METRIKA_ID = '';
+export const VERIFY = { yandex: '', google: '' };
