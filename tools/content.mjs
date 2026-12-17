@@ -56,5 +56,5 @@ export function orientedSize(size, photo) {
 // Счётчик Яндекс Метрики и метки подтверждения прав в Вебмастере (Яндекс, Google).
 // Пусто — на сайте ничего нет. Заполнить и запустить node analytics.mjs (или всю сборку): код встанет на все страницы.
 // На превью GitHub Pages счётчик не попадает (pages.mjs вырезает блок), чтобы не портить статистику.
-export const METRIKA_ID = '';
-export const VERIFY = { yandex: '', google: '' };
+export const METRIKA_ID = '114990882';
+export const VERIFY = { yandex: 'd3c047cdb65f4c0d', google: '' };
