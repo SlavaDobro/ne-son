@@ -10,7 +10,7 @@ node tools/serve.mjs site 4321     # рабочая копия → http://localh
 node tools/serve.mjs original 4322 # живой сайт как есть, для сравнения
 ```
 
-В Claude Code: `preview_start` с именем `ne-son-site` (настроено в `.claude/launch.json`).
+В Claude Code: `preview_start` с именем `ne-son-site` (настроено в `.claude/launch.json`). Если порт 4321 занят другим проектом (его же берёт Astro у ilab-clinic.ru), превью выдаёт соседний порт через переменную `PORT`, `serve.mjs` её слушается. Адрес смотри в ответе `preview_start`.
 
 ## Сборка (из папки `tools/`)
 
@@ -25,6 +25,8 @@ node tools/serve.mjs original 4322 # живой сайт как есть, для
 Фото меняются редко, это отдельный конвейер. Ему нужна папка клиента `Каталог casaricca/`, её нет в git:
 `npm run images` → `node build.mjs`. Вырезка фона (`python cutout.py` → `python cutclean.py` → `node cutouts.mjs` → `CUTOUTS=1 node build.mjs`) выключена с 15.12: оставляла ореол по контуру. Без `CUTOUTS=1` камень и шкатулки на студийных фото.
 Python запускать без `-I`: пакеты стоят в user site-packages.
+Python нужен и для `release.mjs` (упаковка zip), и для `details-from-xlsx.py`. В сессии Claude Code команда `python` попадает на заглушку Microsoft Store («Python was not found»): перед запуском поставь настоящий первым в PATH, в bash `export PATH="/c/Python314:$PATH"`. В обычном терминале пользователя `python` работает.
+После переустановки Windows 19.12.2026 из пакетов стоит только `openpyxl`. Для вырезки фона (выключена) понадобятся `rembg`, `pillow`, `numpy`, `scipy`: ставить, только если её вернут.
 
 Состав коллекции и тексты:
 - `tools/content.mjs`: снятые работы (REMOVED), состав и порядок камня (STONE_ONLY) и новые работы в лентах главной (HOME_ADD). После правки запусти `node build.mjs`, затем `node patch-home.mjs`. Страницы снятых работ build.mjs удаляет сам.

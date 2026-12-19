@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', process.argv[2] ?? 'site');
-const port = +(process.argv[3] ?? 4321);
+// PORT задаёт превью Claude Code, когда порт из launch.json занят другим проектом
+const port = +(process.env.PORT ?? process.argv[3] ?? 4321);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2',
